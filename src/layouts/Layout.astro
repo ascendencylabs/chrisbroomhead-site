@@ -2,6 +2,8 @@
 import '~/assets/styles/tailwind.css';
 import '~/assets/styles/cb.css';
 import '~/assets/styles/research.css';
+import '~/assets/styles/nav.css';
+import '~/assets/styles/nav.css';
 
 import { Font } from 'astro:assets';
 
@@ -24,7 +26,7 @@ export interface Props {
 }
 
 const { metadata = {}, surface = 'commercial' } = Astro.props;
-const themeColor = surface === 'research' ? '#f5f1e8' : '#0b0c0b';
+const themeColor = '#000000';
 const { language, textDirection } = I18N;
 
 // Astro's <ClientRouter /> is intentionally not used: page transitions are the
@@ -39,7 +41,7 @@ const { language, textDirection } = I18N;
     <Favicons />
     <Font cssVariable="--font-display" preload />
     <Font cssVariable="--font-mono" />
-    {surface === 'research' && <Font cssVariable="--font-editorial" preload />}
+    <Font cssVariable="--font-editorial" preload />
     <CustomStyles />
     <ApplyColorMode />
     <Metadata {...metadata} />

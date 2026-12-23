@@ -1,25 +1,28 @@
 ---
-// Homepage. A cinematic arrival (shader atmosphere, a typographic argument, scroll-linked depth),
-// then an editorial sequence: the argument, the editor, the register of entries, the open ideas,
-// the evidence labels. Search and every entry route are unchanged.
+// Homepage. A personal Hall of Fame first, research second. The opening screen says who Chris is:
+// his name, a real photograph of him, and the four things he works in. Search lives in the header
+// on every route; the research section below is a way in, not a directory.
 import '~/assets/styles/home.css';
+import { Image } from 'astro:assets';
 import Layout from '~/layouts/PageLayout.astro';
 import StructuredData from '~/components/common/StructuredData.astro';
-import EncSearch from '~/components/research/EncSearch.astro';
 import PreviewBanner from '~/components/research/PreviewBanner.astro';
 import { SITE } from 'astrowind:config';
-import { CONTACT, SOCIALS, STATS } from '~/data/site';
+import { CONTACT, SOCIALS } from '~/data/site';
 import { getPermalink } from '~/utils/permalinks';
 import { ENCYCLOPAEDIA_PATH, EVIDENCE_STATUS, slugPath } from '~/config/encyclopaedia';
-import { getEntries, toSearchItem, type EncEntry } from '~/utils/encyclopaedia';
+import { ARENAS, HERO_PORTRAIT, RECORD } from '~/config/hall-of-fame';
+import { getEntries, type EncEntry } from '~/utils/encyclopaedia';
 import { smartQuotes } from '~/utils/typography';
 
 const entries = await getEntries();
-const items = entries.map(toSearchItem);
 const drafts = entries.filter((e) => e.data.approval !== 'approved').length;
-const settled = entries.filter((e) => e.data.evidenceStatus === 'established');
-const unsettled = entries.filter((e) => e.data.evidenceStatus !== 'established');
 const pad = (n: number) => String(n).padStart(2, '0');
+const short = (s: string, n = 140) => (s.length > n ? s.slice(0, s.lastIndexOf(' ', n)) + '…' : s);
+
+// Research section: a short, chosen way in. The full A to Z is one click away.
+const FEATURED = ['thc', 'cb1-receptor', 'fascia', 'protective-guarding', 'motor-learning', 'couch-lock'];
+const featured = FEATURED.map((id) => entries.find((e) => e.id === id)).filter((e): e is EncEntry => !!e);
 
 // A hypothesis can be listed by more than one entry; show each once, credited to every entry that carries it.
 const hypotheses = [
@@ -33,45 +36,13 @@ const hypotheses = [
     .values(),
 ].sort((a, b) => a.h.id.localeCompare(b.h.id));
 
-const short = (s: string, n = 150) => (s.length > n ? s.slice(0, s.lastIndexOf(' ', n)) + '…' : s);
-
-// Register: every entry, A to Z, each tagged with the group it belongs to.
-const register = [...entries]
-  .sort((a, b) => a.data.title.localeCompare(b.data.title))
-  .map((e, i) => ({
-    e,
-    n: pad(i + 1),
-    group: e.data.evidenceStatus === 'established' ? 'settled' : 'unsettled',
-  }));
-
-// The opening statement is split into words at build time so the scroll-lit effect needs no DOM rewriting.
-const argument =
-  'Plenty is said about cannabinoids, fascia and the way the body guards itself. Some of it is settled. A lot of it is not. Every entry here says which.';
-const argumentWords = argument.split(' ');
-
-const timeline = [
-  {
-    k: 'Gym floor',
-    t: 'Personal trainer',
-    v: 'Coaching in gyms and running PT sessions in London. Training plans, nutrition, accountability.',
-  },
-  {
-    k: `${STATS.firstYear} →`,
-    t: 'Online coach',
-    v: 'Coaching calls on Zoom and by phone. The questions clients brought began to change: less about sets and reps, more about bloodwork, hormones and recovery.',
-  },
-  {
-    k: 'Now',
-    t: 'Protocol design consultations',
-    v: 'A structured review before the call, a straight answer on it, and a written protocol after it.',
-  },
-];
+const record = RECORD(entries.length);
 
 const metadata = {
-  title: 'Chris Broomhead — Research notes and encyclopaedia',
+  title: 'Chris Broomhead — Competitive bodybuilding, business, coaching and research',
   ignoreTitleTemplate: true,
   description:
-    'A research-first encyclopaedia of cannabinoid physiology, fascia, protective guarding and motor learning. Neutral definitions, evidence status on every entry, and hypotheses clearly labelled.',
+    'Chris Broomhead: competitive bodybuilding, entrepreneurship, coaching and research. A personal Hall of Fame, one-to-one consultations, and a research encyclopaedia that labels every claim by how settled it is.',
   // This page quotes draft summaries and hypotheses, so it stays out of search until every entry is approved.
   ...(drafts > 0 && { robots: { index: false, follow: false } }),
 };
@@ -92,7 +63,7 @@ const structuredData = {
       '@type': 'WebSite',
       '@id': `${SITE.site}/#website`,
       url: SITE.site,
-      name: 'Chris Broomhead — Research notes',
+      name: 'Chris Broomhead',
       publisher: { '@id': `${SITE.site}/#person` },
     },
   ],
@@ -104,181 +75,153 @@ const structuredData = {
     <StructuredData schema={structuredData} />
   </Fragment>
 
-  <div class="prologue" data-prologue>
-    <!-- Far layer: the atmosphere. Sticky behind both the arrival and the argument. -->
-    <div class="prologue__bg" aria-hidden="true">
-      <canvas class="atmos" data-atmos></canvas>
-      <div class="prologue__light"></div>
-      <div class="prologue__grain"></div>
-      <div class="prologue__fade"></div>
-    </div>
-
-    <section class="arrival" data-arrival aria-label="Introduction">
-      <div class="arrival__stage">
-        <div class="wrap arrival__top">
-          <p class="r-kicker arrival__kicker">Research notes <span aria-hidden="true">/</span> Encyclopaedia</p>
-          <p class="arrival__cue" aria-hidden="true"><span>Scroll</span><i></i></p>
-        </div>
-
-        <div class="wrap words">
-          <h1 class="words__h">
-            <span class="sr-only"
-              >Settled and unsettled. A working encyclopaedia of cannabinoid physiology, fascia, protective guarding and
-              motor learning: {settled.length} entries are settled and {unsettled.length} are not.</span
-            >
-            <span class="w w--a" aria-hidden="true">
-              <span class="mask"><span class="mask__in w__word w__word--solid" style="--d: 0.75s">Settled</span></span>
-              <span class="note note--a">
-                <span class="note__n">{pad(settled.length)}</span>
-                <span class="note__t">entries with a standard, widely accepted definition.</span>
-              </span>
-            </span>
-            <span class="axis" aria-hidden="true"></span>
-            <span class="w w--b" aria-hidden="true">
-              <span class="note note--b">
-                <span class="note__n">{pad(unsettled.length)}</span>
-                <span class="note__t">
-                  entries where the definition, the mechanism or the scope is debated, or the word is everyday language.
-                </span>
-              </span>
-              <span class="mask"
-                ><span class="mask__in w__word w__word--hollow" style="--d: 1.05s">Unsettled</span></span
-              >
-            </span>
-          </h1>
-        </div>
-
-        <div class="wrap arrival__foot">
-          <p class="arrival__lede">
-            A working encyclopaedia of cannabinoid physiology, fascia, protective guarding and motor learning. Every
-            entry says how settled it is.
-          </p>
-          <div class="arrival__search">
-            <EncSearch items={items} mode="panel" id="home-q" placeholder="Search the encyclopaedia, e.g. THC" />
-          </div>
-        </div>
-
-        <div class="arrival__notice"><PreviewBanner drafts={drafts} /></div>
-      </div>
-    </section>
-
-    <section class="argument" data-argument aria-labelledby="arg-t">
-      <div class="argument__stage">
-        <div class="wrap">
-          <p id="arg-t" class="r-kicker r-kicker--rule">The argument</p>
-          <p class="argument__text">
-            {
-              argumentWords.map((w, i) => (
-                <>
-                  <span class="arg-word">{w}</span>
-                  {i < argumentWords.length - 1 ? ' ' : ''}
-                </>
-              ))
-            }
-          </p>
-        </div>
-      </div>
-    </section>
-  </div>
-
-  <section class="chris" aria-labelledby="chris-t" data-drift>
-    <div class="chris__name" aria-hidden="true" data-drift><span>Chris Broomhead</span></div>
-
-    <div class="wrap chris__grid">
-      <div class="chris__aside" data-enter>
-        <p class="r-kicker r-kicker--rule">The editor</p>
-        <h2 id="chris-t" class="chris__h">Chris Broomhead</h2>
-        <p class="chris__small">
-          Written and edited by Chris Broomhead. Entries are drafts until they have been reviewed and explicitly
-          approved.
-        </p>
-        <p class="chris__small">
-          Corrections are welcome at{' '}
-          <a class="r-link [overflow-wrap:anywhere]" href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a>.
-        </p>
+  <div data-hero-root>
+    <section class="hero" data-hero aria-labelledby="hero-t">
+      <div class="hero__bg" aria-hidden="true">
+        <canvas class="atmos" data-atmos></canvas>
+        <div class="hero__grain"></div>
       </div>
 
-      <div class="chris__main">
-        <p class="chris__lead" data-enter>
-          I started as a personal trainer and online coach. Over time the questions clients brought me changed. Less
-          about sets and reps. More about bloodwork, hormones, recovery and peptides.
-        </p>
+      <figure class="hero__figure" data-figure>
+        <Image
+          class="hero__img"
+          src={HERO_PORTRAIT.image}
+          alt={HERO_PORTRAIT.alt}
+          widths={[640, 960, 1280, 1600]}
+          sizes="(min-width: 64rem) 60vw, 100vw"
+          priority
+        />
+      </figure>
+      <div class="hero__shade" aria-hidden="true"></div>
 
-        <ol class="record">
+      <div class="hero__copy">
+        <p class="hero__kicker r-kicker r-kicker--rule">Personal Hall of Fame</p>
+        <h1 id="hero-t" class="hero__name">
+          <span class="mask"><span class="mask__in" style="--d: 0.35s">Chris</span></span>
+          <span class="mask"><span class="mask__in" style="--d: 0.5s">Broomhead</span></span>
+        </h1>
+        <ol class="hero__arenas" aria-label="What Chris does">
           {
-            timeline.map((s, i) => (
-              <li class="record__row" data-enter style={`--i:${i}`}>
-                <span class="record__k">{s.k}</span>
-                <span class="record__t">{s.t}</span>
-                <span class="record__v">{s.v}</span>
+            ARENAS.map((a, i) => (
+              <li style={`--d:${0.95 + i * 0.1}s`}>
+                <span class="hero__n">{a.n}</span>
+                <span>{a.short}</span>
               </li>
             ))
           }
         </ol>
-
-        <p class="chris__pull" data-enter>Evidence first. <em>Everything written down.</em></p>
-
-        <p class="chris__links" data-enter>
-          <a class="r-arrow" href={getPermalink('/about')}>About Chris <span aria-hidden="true">→</span></a>
-          <a class="r-arrow" href={getPermalink('/work-with-me')}
-            >One-to-one consultations <span aria-hidden="true">→</span></a
-          >
+        <p class="hero__lede">
+          Manchester-born, UK-based. The discipline of the stage, the record of a coach, and the habit of writing the
+          evidence down.
+        </p>
+        <p class="hero__cta">
+          <a class="hero__btn" href="#hall">Enter the Hall of Fame <span aria-hidden="true">↓</span></a>
+          <a class="r-arrow" href={getPermalink('/work-with-me')}>Consultations <span aria-hidden="true">→</span></a>
         </p>
       </div>
-    </div>
-  </section>
 
-  <section class="register" data-register aria-labelledby="reg-t">
-    <div class="wrap">
-      <header class="register__head">
-        <div data-enter>
-          <p class="r-kicker r-kicker--rule">The encyclopaedia</p>
-          <h2 id="reg-t" class="register__h">Every entry, <em>and how settled it is.</em></h2>
-        </div>
-        <div class="register__ctl" data-enter>
-          <div class="seg" role="group" aria-label="Show entries">
-            <button type="button" data-filter="all" aria-pressed="true">All <span>{pad(entries.length)}</span></button>
-            <button type="button" data-filter="settled" aria-pressed="false">
-              Settled <span>{pad(settled.length)}</span>
-            </button>
-            <button type="button" data-filter="unsettled" aria-pressed="false">
-              Unsettled <span>{pad(unsettled.length)}</span>
-            </button>
-          </div>
-          <p class="sr-only" role="status" aria-live="polite" data-register-status></p>
-        </div>
+      <p class="hero__cue" aria-hidden="true"><span>Scroll</span><i></i></p>
+    </section>
+  </div>
+
+  <section class="hall" id="hall" aria-labelledby="hall-t">
+    <div class="hall__wrap">
+      <header class="hall__head" data-enter>
+        <p class="r-kicker r-kicker--rule">The Hall of Fame</p>
+        <h2 id="hall-t" class="hall__h">Four arenas. <em>One record.</em></h2>
       </header>
 
-      <ol class="register__list">
+      <ol class="arenas" data-arenas>
         {
-          register.map(({ e, n, group }, i) => (
-            <li class="row" data-row data-group={group} data-enter style={`--i:${i % 4}`}>
-              <a href={getPermalink(slugPath(e.id))}>
-                <span class="row__n">{n}</span>
-                <span class="row__t">
-                  {e.data.title}
-                  {e.data.abbreviation && e.data.abbreviation.length <= 4 && (
-                    <span class="row__abbr">{e.data.abbreviation}</span>
-                  )}
+          ARENAS.map((a, i) => (
+            <li class="arena" data-arena data-enter style={`--i:${i}`}>
+              <a href={getPermalink(a.href)} aria-label={`${a.title}: ${a.cta}`}>
+                <Image
+                  class="arena__img"
+                  src={a.image}
+                  alt={a.alt}
+                  widths={[480, 720, 1000]}
+                  sizes="(min-width: 64rem) 32vw, 78vw"
+                  style={`object-position:${a.position}`}
+                />
+                <span class="arena__shade" aria-hidden="true" />
+                <span class="arena__n">{a.n}</span>
+                <span class="arena__body">
+                  <span class="arena__t">{a.title}</span>
+                  <span class="arena__d">{smartQuotes(a.line)}</span>
+                  <span class="arena__cta">
+                    {a.cta} <span aria-hidden="true">→</span>
+                  </span>
                 </span>
-                <span class="row__tag">
-                  <span class="r-dot" data-status={e.data.evidenceStatus} aria-hidden="true" />
-                  {EVIDENCE_STATUS[e.data.evidenceStatus].label}
-                </span>
-                <span class="row__d">{smartQuotes(short(e.data.summary))}</span>
               </a>
             </li>
           ))
         }
       </ol>
 
-      <p class="register__more" data-enter>
-        <a class="r-arrow" href={getPermalink(ENCYCLOPAEDIA_PATH)}>The A–Z index <span aria-hidden="true">→</span></a>
+      <div class="ledger" data-enter>
+        <p class="r-kicker r-kicker--rule">The record</p>
+        <ol class="ledger__list">
+          {
+            record.map((r, i) => (
+              <li class="ledger__row" data-enter style={`--i:${i}`}>
+                <span class="ledger__k">{r.when}</span>
+                <span class="ledger__t">{r.title}</span>
+                <span class="ledger__v">{smartQuotes(r.detail)}</span>
+              </li>
+            ))
+          }
+        </ol>
+        <p class="ledger__links">
+          <a class="r-arrow" href={getPermalink('/about')}>About Chris <span aria-hidden="true">→</span></a>
+          <a class="r-arrow" href={getPermalink('/book')}>Book a consultation <span aria-hidden="true">→</span></a>
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="research" aria-labelledby="research-t">
+    <div class="wrap">
+      <div class="research__top">
+        <div data-enter>
+          <p class="r-kicker r-kicker--rule">Research</p>
+          <h2 id="research-t" class="research__h">The questions behind the training, <em>written down.</em></h2>
+        </div>
+        <p class="research__lede" data-enter>
+          {entries.length} entries so far on cannabinoid physiology, fascia, protective guarding and motor learning. Each
+          one says how settled it is. Use the search at the top of any page to find a term.
+        </p>
+      </div>
+
+      <div class="research__notice" data-enter><PreviewBanner drafts={drafts} /></div>
+
+      <ol class="rlist">
+        {
+          featured.map((e, i) => (
+            <li class="rlist__row" data-enter style={`--i:${i % 3}`}>
+              <a href={getPermalink(slugPath(e.id))}>
+                <span class="rlist__n">{pad(i + 1)}</span>
+                <span class="rlist__t">{e.data.title}</span>
+                <span class="rlist__tag">
+                  <span class="r-dot" data-status={e.data.evidenceStatus} aria-hidden="true" />
+                  {EVIDENCE_STATUS[e.data.evidenceStatus].label}
+                </span>
+                <span class="rlist__d">{smartQuotes(short(e.data.summary))}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ol>
+
+      <p class="research__more" data-enter>
+        <a class="r-arrow" href={getPermalink(ENCYCLOPAEDIA_PATH)}
+          >All {entries.length} entries, A–Z <span aria-hidden="true">→</span></a
+        >
       </p>
     </div>
   </section>
 
-  <section class="hyp" aria-labelledby="h-hyp-t">
+  <section class="hyp" id="hypotheses" aria-labelledby="h-hyp-t">
     <div class="wrap">
       <div class="hyp__head" data-enter>
         <h2 id="h-hyp-t" class="hyp__t">Ideas that are <em>not yet</em> evidence</h2>
@@ -309,7 +252,7 @@ const structuredData = {
     </div>
   </section>
 
-  <section class="key" aria-labelledby="h-key-t">
+  <section class="key" id="evidence" aria-labelledby="h-key-t">
     <div class="wrap">
       <h2 id="h-key-t" class="key__t" data-enter>The five evidence labels</h2>
       <dl class="key__list">
@@ -328,10 +271,10 @@ const structuredData = {
     </div>
   </section>
 
-  <section class="outro" aria-label="Go to the index">
+  <section class="outro" aria-label="Work with Chris">
     <div class="wrap">
-      <a class="outro__link" href={getPermalink(ENCYCLOPAEDIA_PATH)} data-enter>
-        <span>Open the A–Z</span>
+      <a class="outro__link" href={getPermalink('/work-with-me')} data-enter>
+        <span>Work with Chris</span>
         <span class="outro__arrow" aria-hidden="true">→</span>
       </a>
     </div>

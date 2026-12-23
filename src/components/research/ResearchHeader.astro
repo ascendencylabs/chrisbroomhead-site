@@ -1,34 +1,89 @@
 ---
+// The one header for every route: menu (opens the left navigation), name, top navigation with
+// Consultations in the middle and About last, and the global research search.
 import { getHomePermalink, getPermalink } from '~/utils/permalinks';
 import { CONTACT } from '~/data/site';
 import { cleanPath } from '~/config/streams';
 import { ENCYCLOPAEDIA_PATH } from '~/config/encyclopaedia';
+import { getEntries, toSearchItem } from '~/utils/encyclopaedia';
+import EncSearch from '~/components/research/EncSearch.astro';
+
+const items = (await getEntries()).map(toSearchItem);
 
 const path = cleanPath(Astro.url.pathname);
+const home = getHomePermalink();
 const current = (href: string): 'page' | undefined => {
-  const h = cleanPath(href);
+  const h = cleanPath(href.split('#')[0] || '/');
+  if (href.includes('#')) return undefined;
   return h === path || (h !== '/' && path.startsWith(`${h}/`)) ? 'page' : undefined;
 };
 
+// Order is part of the brief: Consultations sits in the middle, About comes last.
 const links = [
-  { text: 'Encyclopaedia', href: getPermalink(ENCYCLOPAEDIA_PATH) },
-  { text: 'About', href: getPermalink('/about') },
+  { text: 'Hall of Fame', href: `${home}#hall` },
+  { text: 'Research', href: getPermalink(ENCYCLOPAEDIA_PATH) },
   { text: 'Consultations', href: getPermalink('/work-with-me') },
+  { text: "Operator's Lab", href: getPermalink('/newsletter') },
+  { text: 'About', href: getPermalink('/about') },
 ];
 
-const menu = [
-  { text: 'Home', href: getHomePermalink() },
-  ...links,
-  { text: 'Contact', href: getPermalink('/contact') },
+const groups = [
+  {
+    title: 'Chris',
+    links: [
+      { text: 'Home', href: home },
+      { text: 'Hall of Fame', href: `${home}#hall` },
+      { text: 'About', href: getPermalink('/about') },
+      { text: 'Links', href: getPermalink('/links') },
+      { text: 'Contact', href: getPermalink('/contact') },
+    ],
+  },
+  {
+    title: 'Research',
+    links: [
+      { text: 'Encyclopaedia A–Z', href: getPermalink(ENCYCLOPAEDIA_PATH) },
+      { text: 'Evidence labels', href: `${home}#evidence` },
+      { text: 'Open hypotheses', href: `${home}#hypotheses` },
+    ],
+  },
+  {
+    title: 'Work with Chris',
+    links: [
+      { text: 'Consultations and prices', href: getPermalink('/work-with-me') },
+      { text: 'Consultation overview', href: getPermalink('/work-with-me/protocol-design') },
+      { text: 'Book a consultation', href: getPermalink('/book') },
+      { text: 'Free suitability call', href: getPermalink('/book#suitability') },
+      { text: 'The written protocol', href: getPermalink('/written-protocol') },
+    ],
+  },
+  {
+    title: 'Free',
+    links: [
+      { text: 'Free guide', href: getPermalink('/free-guide') },
+      { text: "The Operator's Lab", href: getPermalink('/newsletter') },
+    ],
+  },
 ];
 ---
 
-<header class="cb-header" data-header data-scrolled="false">
-  <div class="wrap flex h-[4.5rem] items-center justify-between gap-6">
-    <a href={getHomePermalink()} class="r-brand" aria-label="Chris Broomhead, home">Chris <em>Broomhead</em></a>
+<header class="cb-header nav" data-header data-scrolled="false">
+  <div class="nav__bar">
+    <button
+      class="nav__menu"
+      type="button"
+      data-drawer-toggle
+      aria-expanded="false"
+      aria-controls="site-drawer"
+      aria-label="Open navigation"
+    >
+      <span class="nav__burger" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span class="nav__menu-t">Menu</span>
+    </button>
 
-    <nav aria-label="Main" class="r-nav hidden lg:block">
-      <ul class="flex items-center gap-10">
+    <a href={home} class="r-brand nav__brand" aria-label="Chris Broomhead, home">Chris <em>Broomhead</em></a>
+
+    <nav aria-label="Main" class="nav__links">
+      <ul>
         {
           links.map((l) => (
             <li>
@@ -41,47 +96,81 @@ const menu = [
       </ul>
     </nav>
 
-    <div class="flex items-center gap-3">
-      <a href={`${getPermalink(ENCYCLOPAEDIA_PATH)}#search`} class="r-nav-search hidden sm:inline-flex">
-        Search
-        <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"
-          ><circle cx="6" cy="6" r="4.2" stroke="currentColor" stroke-width="1.4"></circle><path
+    <div class="gsearch" data-gsearch data-open="false">
+      <button
+        class="gsearch__toggle"
+        type="button"
+        data-gsearch-toggle
+        aria-expanded="false"
+        aria-controls="gsearch-panel"
+        aria-label="Search the research"
+      >
+        <svg width="18" height="18" viewBox="0 0 14 14" fill="none" aria-hidden="true"
+          ><circle cx="6" cy="6" r="4.2" stroke="currentColor" stroke-width="1.3"></circle><path
             d="M9.2 9.2L12.5 12.5"
             stroke="currentColor"
-            stroke-width="1.4"></path></svg
+            stroke-width="1.3"></path></svg
         >
-      </a>
-      <button
-        class="burger lg:hidden"
-        type="button"
-        data-menu-toggle
-        aria-expanded="false"
-        aria-controls="cb-menu"
-        aria-label="Open menu"
-      >
-        <span></span><span></span>
       </button>
+      <div class="gsearch__panel" id="gsearch-panel">
+        <EncSearch
+          items={items}
+          mode="panel"
+          id="global-q"
+          placeholder="Search the research"
+          label="Search the research, site-wide"
+          global
+        />
+        <p class="gsearch__hint" aria-hidden="true"><kbd>/</kbd> to search</p>
+      </div>
     </div>
   </div>
   <span class="cb-progress" data-progress aria-hidden="true"></span>
 </header>
 
-<div id="cb-menu" class="cb-menu lg:hidden" data-menu data-open="false" aria-label="Site menu">
-  <nav aria-label="Mobile">
-    <ul>
+<div
+  class="drawer"
+  id="site-drawer"
+  data-drawer
+  data-open="false"
+  role="dialog"
+  aria-modal="true"
+  aria-label="Site navigation"
+  inert
+>
+  <button class="drawer__scrim" type="button" data-drawer-close tabindex="-1" aria-label="Close navigation"></button>
+  <div class="drawer__panel">
+    <div class="drawer__top">
+      <a href={home} class="r-brand" aria-label="Chris Broomhead, home">Chris <em>Broomhead</em></a>
+      <button class="drawer__close" type="button" data-drawer-close aria-label="Close navigation">
+        <span aria-hidden="true">Close</span>
+      </button>
+    </div>
+    <nav aria-label="Site">
       {
-        menu.map((l, i) => (
-          <li>
-            <a class="cb-menu__link" href={l.href} style={`--i:${i}`} aria-current={current(l.href)}>
-              <span class="mono">{String(i).padStart(2, '0')}</span>
-              {l.text}
-            </a>
-          </li>
+        groups.map((g) => (
+          <section class="drawer__group">
+            <p class="drawer__title">{g.title}</p>
+            <ul>
+              {g.links.map((l) => (
+                <li>
+                  <a href={l.href} aria-current={current(l.href)}>
+                    {l.text}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
         ))
       }
-    </ul>
-  </nav>
-  <div class="mt-auto pt-10">
-    <p class="meta">{CONTACT.email}</p>
+    </nav>
+    <p class="drawer__foot">
+      <a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a>
+    </p>
   </div>
 </div>
+
+<script>
+  import { bootNav } from '~/scripts/nav';
+  bootNav();
+</script>

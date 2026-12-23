@@ -231,7 +231,8 @@ function init(root: HTMLElement, items: Item[]): void {
     });
   });
 
-  // Initial state from the URL (?q=...&category=...).
+  // Initial state from the URL (?q=...&category=...). The header search stays empty.
+  if (root.hasAttribute('data-global')) return;
   const params = new URLSearchParams(window.location.search);
   const startQ = params.get('q');
   const startC = params.get('category');

@@ -1,25 +1,25 @@
-/* Founder direction: dark, moody, restrained neutral palette. */
-html[data-surface='research'] {
+/* Founder direction: true black, restrained steel. One palette for every route. */
+html[data-surface] {
   color-scheme: dark;
 
-  --cb-ground: #101113;
-  --cb-ground-2: #17191c;
-  --cb-ground-3: #23262a;
-  --cb-line: rgb(225 228 233 / 0.13);
-  --cb-line-strong: rgb(225 228 233 / 0.3);
+  --cb-ground: #000;
+  --cb-ground-2: #070707;
+  --cb-ground-3: #131313;
+  --cb-line: rgb(236 238 242 / 0.12);
+  --cb-line-strong: rgb(236 238 242 / 0.28);
 
-  --cb-ink: #e7e8eb;
-  --cb-ink-2: #b9bdc4;
-  --cb-ink-3: #9298a1;
+  --cb-ink: #eceef1;
+  --cb-ink-2: #bcc0c7;
+  --cb-ink-3: #959aa3;
 
-  --cb-amber: #aab6c6;
-  --cb-amber-hi: #d3dae3;
+  --cb-amber: #b4bfce;
+  --cb-amber-hi: #dbe1e9;
   --cb-assay: #9db4a9;
   --cb-alert: #d6a29b;
 
-  --r-night: #090b0e;
-  --r-night-line: rgb(225 228 233 / 0.18);
-  --r-cobalt-light: #aab6c6;
+  --r-night: #000;
+  --r-night-line: rgb(236 238 242 / 0.18);
+  --r-cobalt-light: #b4bfce;
   --r-serif: var(--font-editorial), 'Newsreader', Georgia, 'Times New Roman', serif;
 
   --aw-color-primary: var(--cb-amber);
@@ -44,21 +44,8 @@ html[data-surface='research'] [id] {
   scroll-margin-top: 6rem;
 }
 
-/* ---------- Header ---------- */
+/* ---------- Brand ---------- */
 
-html[data-surface='research'] .cb-header {
-  background: var(--cb-ground);
-  box-shadow: 0 1px 0 var(--cb-line-strong);
-}
-html[data-surface='research'] .cb-header[data-scrolled='true'] {
-  background: rgb(16 17 19 / 0.96);
-}
-html[data-surface='research'] .cb-menu {
-  background: rgb(16 17 19 / 0.99);
-}
-html[data-surface='research'] .burger {
-  border-radius: 0;
-}
 .r-brand {
   font-family: var(--r-serif);
   font-size: 1.7rem;
@@ -72,34 +59,6 @@ html[data-surface='research'] .burger {
 .r-brand em {
   font-style: italic;
 }
-.r-nav a {
-  font-size: 0.92rem;
-  color: var(--cb-ink-2);
-  text-decoration: none;
-}
-.r-nav a:hover,
-.r-nav a[aria-current='page'] {
-  color: var(--cb-ink);
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.35em;
-}
-.r-nav-search {
-  /* display comes from the utility classes (hidden / sm:inline-flex) in the markup */
-  min-height: 2.75rem;
-  align-items: center;
-  gap: 0.6rem;
-  padding-inline: 1.2rem;
-  font-size: 0.9rem;
-  color: var(--cb-ground);
-  background: var(--cb-ink);
-  text-decoration: none;
-  transition: background-color 0.2s;
-}
-.r-nav-search:hover {
-  background: var(--cb-amber);
-}
-
 /* ---------- Type ---------- */
 
 .r-serif {
@@ -204,7 +163,7 @@ html[data-surface='research'] .burger {
   position: relative;
   margin: 0;
   background: var(--r-night);
-  color: var(--cb-ground);
+  color: var(--cb-ink);
   overflow: hidden;
 }
 .r-plate > img {
@@ -217,7 +176,7 @@ html[data-surface='research'] .burger {
   position: absolute;
   inset: auto 0 0 0;
   padding: 3rem 1.6rem 1.2rem;
-  background: linear-gradient(0deg, rgb(12 16 25 / 0.94) 30%, rgb(12 16 25 / 0));
+  background: linear-gradient(0deg, rgb(0 0 0 / 0.94) 30%, rgb(0 0 0 / 0));
   font-size: 0.7rem;
   letter-spacing: 0.08em;
   line-height: 1.5;
@@ -259,7 +218,7 @@ html[data-surface='research'] .burger {
   position: relative;
   isolation: isolate;
   background: var(--r-night);
-  color: var(--cb-ground);
+  color: var(--cb-ink);
   overflow: hidden;
 }
 .r-banner > img {
@@ -275,7 +234,7 @@ html[data-surface='research'] .burger {
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: linear-gradient(90deg, rgb(12 16 25 / 0.92) 0%, rgb(12 16 25 / 0.55) 46%, rgb(12 16 25 / 0) 80%);
+  background: linear-gradient(90deg, rgb(0 0 0 / 0.92) 0%, rgb(0 0 0 / 0.55) 46%, rgb(0 0 0 / 0) 80%);
 }
 .r-banner .r-kicker,
 .r-banner a {
@@ -285,7 +244,7 @@ html[data-surface='research'] .burger {
   background: var(--r-cobalt-light);
 }
 .r-banner .r-display {
-  color: var(--cb-ground);
+  color: var(--cb-ink);
 }
 
 /* ---------- Evidence marks (a system, not pills) ---------- */
@@ -344,7 +303,7 @@ html[data-surface='research'] .burger {
   display: flex;
   align-items: stretch;
   border: 1px solid var(--cb-ink);
-  background: #181a1e;
+  background: #0a0a0b;
 }
 .enc-field:focus-within {
   outline: 3px solid var(--cb-amber);
@@ -386,7 +345,7 @@ html[data-surface='research'] .burger {
 .enc-results {
   margin-top: 0.4rem;
   border: 1px solid var(--cb-ink);
-  background: #181a1e;
+  background: #0a0a0b;
   list-style: none;
   padding: 0;
 }
@@ -595,7 +554,7 @@ button.enc-cat[hidden] {
 .r-night .r-h2,
 .r-night h3,
 .r-night strong {
-  color: var(--cb-ground);
+  color: var(--cb-ink);
 }
 .r-principle {
   padding-block: 2.2rem;
@@ -783,7 +742,7 @@ button.enc-cat[hidden] {
 .enc-hyp {
   border: 1.5px dashed var(--cb-alert);
   padding: 1.5rem 1.6rem;
-  background: #181a1e;
+  background: #0a0a0b;
 }
 .enc-hyp dt {
   margin-top: 1rem;
@@ -853,4 +812,28 @@ button.enc-cat[hidden] {
 }
 .r-footer .r-rule {
   border-color: var(--r-night-line);
+}
+
+/* ---------- One display voice on every route ---------- */
+/* The commercial pages were set in a heavy grotesque; the founder asked for one consistent design. */
+html[data-surface] .display {
+  font-family: var(--r-serif);
+  font-weight: 300;
+  font-variation-settings: normal;
+  line-height: 0.98;
+  letter-spacing: -0.04em;
+}
+html[data-surface] .display em,
+html[data-surface] .display .thin {
+  font-style: italic;
+  font-weight: 300;
+  color: var(--cb-ink-2);
+}
+html[data-surface] .h3 {
+  font-family: var(--r-serif);
+  font-weight: 400;
+  letter-spacing: -0.015em;
+}
+.gsearch .enc-input:focus-visible {
+  outline: none;
 }

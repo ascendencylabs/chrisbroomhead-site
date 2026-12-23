@@ -1,6 +1,5 @@
 ---
 import Layout from '~/layouts/Layout.astro';
-import SiteHeader from '~/components/site/SiteHeader.astro';
 import SiteFooter from '~/components/site/SiteFooter.astro';
 import ResearchHeader from '~/components/research/ResearchHeader.astro';
 import ResearchFooter from '~/components/research/ResearchFooter.astro';
@@ -24,7 +23,7 @@ const meta: MetaData = hidden ? { ...metadata, robots: { index: false, follow: f
 
 <Layout metadata={meta} surface={surface}>
   <slot name="head" slot="head" />
-  {research ? <ResearchHeader /> : <SiteHeader />}
+  <ResearchHeader />
   <main id="main" tabindex="-1" class="flex-1">
     <slot />
   </main>

@@ -58,7 +58,7 @@ const getCategoryNames = CATEGORIES.filter((c) => categories.some((g) => g.categ
   <section class="pb-24 pt-12 md:pt-16" aria-label="Search and A–Z index">
     <div class="wrap">
       <div class="max-w-3xl">
-        <EncSearch items={items} mode="filter" id="enc-q" categories={getCategoryNames} />
+        <EncSearch items={items} mode="filter" id="enc-q" categories={getCategoryNames} index={false} />
       </div>
 
       <nav aria-label="Jump to letter" class="mt-12">

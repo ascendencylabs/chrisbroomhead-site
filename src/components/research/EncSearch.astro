@@ -12,14 +12,35 @@ export interface Props {
   categories?: string[];
   placeholder?: string;
   autofocus?: boolean;
+  /** Header search: present on every page, so it never claims the #search anchor or the URL's ?q=. */
+  global?: boolean;
+  /** Emit the search index. Exactly one instance per page does; the header owns it. */
+  index?: boolean;
+  /** Accessible name. Must differ between the header search and the page search. */
+  label?: string;
 }
 
-const { items, mode = 'panel', id = 'enc-q', categories = [], placeholder = 'Search a term, e.g. THC' } = Astro.props;
+const {
+  items,
+  mode = 'panel',
+  id = 'enc-q',
+  categories = [],
+  placeholder = 'Search a term, e.g. THC',
+  global = false,
+  index = true,
+  label = 'Search the encyclopaedia',
+} = Astro.props;
 ---
 
-<div class="enc-search" data-enc-search data-mode={mode} id="search">
-  <form role="search" action={getPermalink(ENCYCLOPAEDIA_PATH)} method="get" aria-label="Search the encyclopaedia">
-    <label for={id} class="sr-only">Search the encyclopaedia</label>
+<div
+  class="enc-search"
+  data-enc-search
+  data-mode={mode}
+  data-global={global ? '' : undefined}
+  id={global ? undefined : 'search'}
+>
+  <form role="search" action={getPermalink(ENCYCLOPAEDIA_PATH)} method="get" aria-label={label}>
+    <label for={id} class="sr-only">{label}</label>
     <div class="enc-field">
       <input
         id={id}
@@ -53,7 +74,7 @@ const { items, mode = 'panel', id = 'enc-q', categories = [], placeholder = 'Sea
 
   <p class="sr-only" role="status" aria-live="polite" data-enc-status></p>
 
-  <script type="application/json" id="enc-index" set:html={safeJson(items)} is:inline />
+  {index && <script type="application/json" id="enc-index" set:html={safeJson(items)} is:inline />}
 </div>
 
 <script>

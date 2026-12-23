@@ -8,8 +8,8 @@ let _localImages: Record<string, () => Promise<unknown>> | undefined;
 const loadLocalImages = () => {
   if (_localImages) return _localImages;
   try {
-    // Founder portraits (chris-*) are retired from public pages: they are excluded here so they are
-    // never emitted into dist. The source files stay in the repo untouched.
+    // Founder photographs (chris-*) are not globbed: the pages that use them import the exact files
+    // (see src/config/hall-of-fame.ts), so only the chosen photographs are ever emitted into dist.
     _localImages = import.meta.glob([
       '~/assets/images/**/*.{jpeg,jpg,png,tiff,webp,gif,svg,JPEG,JPG,PNG,TIFF,WEBP,GIF,SVG}',
       '!~/assets/images/chris-*',
