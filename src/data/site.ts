@@ -24,23 +24,6 @@ export interface Offer {
 
 export const OFFERS: Offer[] = [
   {
-    slug: 'initial-consultation-suitability-assessment',
-    name: 'Initial Consultation — Suitability Assessment',
-    shortName: 'Suitability call',
-    duration: '15 min',
-    price: 0,
-    priceLabel: 'Free',
-    url: `${CALENDLY_PROFILE}/initial-consultation-suitability-assessment`,
-    summary: 'A short call to check whether a private session is right for your situation, and which format fits.',
-    includes: [
-      'Review of your objectives and current status',
-      'A clear recommendation on which consultation format fits',
-      'No protocols are designed on this call',
-    ],
-    prep: 'Have a short summary of your situation, goals and background ready.',
-    forWhom: 'You are not sure which session you need.',
-  },
-  {
     slug: 'plan-design',
     name: 'Protocol Design Consultation — 15 Min',
     shortName: 'Protocol design · 15 min',

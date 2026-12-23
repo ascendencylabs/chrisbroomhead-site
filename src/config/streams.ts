@@ -48,7 +48,7 @@ export const STREAMS: Stream[] = [
     id: 'consultations',
     path: '/work-with-me',
     label: 'Consultations',
-    summary: 'Free suitability call and paid Zoom sessions from £50.',
+    summary: 'Paid Zoom sessions from £50.',
     launched: true,
     inHeader: true,
     leadSource: 'stream:consultations',

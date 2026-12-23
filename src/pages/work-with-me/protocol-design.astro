@@ -13,6 +13,8 @@ import Manifesto from '~/components/site/Manifesto.astro';
 import LeadForm from '~/components/site/LeadForm.astro';
 import Faq from '~/components/site/Faq.astro';
 import SocialStrip from '~/components/site/SocialStrip.astro';
+import { Image } from 'astro:assets';
+import { CONSULTATION_PORTRAIT } from '~/config/hall-of-fame';
 import { getAsset, getPermalink } from '~/utils/permalinks';
 import { SITE } from 'astrowind:config';
 import { CONTACT, SOCIALS, OFFERS, LEAD_MAGNET } from '~/data/site';
@@ -84,7 +86,7 @@ const faqs = [
   },
   {
     q: 'Which session should I book?',
-    a: 'One specific question: the 15-minute protocol design session (£50). A full review of what you are running: 30 minutes (£100). A complex, multi-system case: 60 minutes (£150). Unsure: the free suitability call.',
+    a: 'One specific question: the 15-minute protocol design session (£50). A full review of what you are running: 30 minutes (£100). A complex, multi-system case: 60 minutes (£150).',
   },
   {
     q: 'Do I need bloodwork first?',
@@ -139,7 +141,7 @@ const heroLines = [
           <CtaButton href={getPermalink('/free-guide')} variant="ghost" arrow="down">Free Bloodwork Brief</CtaButton>
         </div>
         <p class="meta mt-8 max-w-xl" data-fade style="--i:2">
-          Free 15-minute suitability call. Paid sessions £50 · £100 · £150, booked and paid online in two minutes.
+          Sessions £50 · £100 · £150, booked and paid online in two minutes.
         </p>
       </div>
 
@@ -147,20 +149,22 @@ const heroLines = [
         <span class="crosshair -left-[7px] -top-[7px]" aria-hidden="true"></span>
         <span class="crosshair -bottom-[7px] -right-[7px]" aria-hidden="true"></span>
         <div class="plate__img aspect-[4/5]">
-          <img
-            src={getPermalink('/art/home.svg')}
-            alt="Abstract drawing: fine ivory and blue lines twisting together against a dark ground."
-            width="640"
-            height="800"
+          <Image
+            src={CONSULTATION_PORTRAIT.image}
+            alt={CONSULTATION_PORTRAIT.alt}
+            widths={[360, 540, 720]}
+            sizes="(max-width: 1023px) 88vw, 352px"
             loading="eager"
             fetchpriority="high"
             decoding="async"
+            format="webp"
             class="h-full w-full object-cover"
+            style={`object-position:${CONSULTATION_PORTRAIT.position}`}
           />
         </div>
         <figcaption class="plate__cap">
-          <span class="meta">Fig. 01</span>
-          <span class="meta">Drawing</span>
+          <span class="meta">Chris Broomhead</span>
+          <span class="meta">Your consultant</span>
         </figcaption>
       </figure>
     </div>
@@ -224,8 +228,7 @@ const heroLines = [
           <span id="sessions-title">Four ways in. <em>Clear prices.</em></span>
         </SectionHead>
         <p class="max-w-sm" data-reveal>
-          Not sure which one? Start with the free 15-minute suitability call and you will be pointed to the right
-          format.
+          Not sure which one? One question is the 15-minute session. A full review is 30 minutes. A complex case is 60.
         </p>
       </div>
       <div class="mt-14">

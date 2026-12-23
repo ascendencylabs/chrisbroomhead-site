@@ -10,12 +10,12 @@ const query = 'hide_gdpr_banner=1&background_color=121412&text_color=ece8e1&prim
     <nav aria-label="Choose a consultation" class="lg:sticky lg:top-28 lg:self-start">
       <ul class="grid gap-3">
         {
-          OFFERS.map((offer, i) => (
-            <li id={offer.slug === 'initial-consultation-suitability-assessment' ? 'suitability' : undefined}>
+          OFFERS.map((offer) => (
+            <li>
               <a
                 href={offer.url}
                 data-offer={offer.slug}
-                aria-current={i === 2 ? 'true' : undefined}
+                aria-current={offer.highlight ? 'true' : undefined}
                 class="relative block rounded-2xl p-5 no-underline shadow-[inset_0_0_0_1px_var(--cb-line)] transition hover:shadow-[inset_0_0_0_1px_var(--cb-line-strong)] aria-[current=true]:bg-[rgb(214_165_78/0.06)] aria-[current=true]:shadow-[inset_0_0_0_1px_var(--cb-amber)]"
               >
                 <span class="flex items-baseline justify-between gap-3">
@@ -110,7 +110,6 @@ const query = 'hide_gdpr_banner=1&background_color=121412&text_color=ece8e1&prim
       const hash = location.hash.replace('#', '');
       const initial =
         links.find((l) => l.dataset.offer === hash) ||
-        (hash === 'suitability' ? links[0] : undefined) ||
         links.find((l) => l.getAttribute('aria-current') === 'true') ||
         links[0];
       show(initial);

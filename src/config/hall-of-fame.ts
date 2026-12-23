@@ -34,6 +34,13 @@ export const HERO_PORTRAIT = {
   alt: 'Chris Broomhead in a grey t-shirt, photographed in a dark industrial space, looking off to his left.',
 };
 
+// The contemporary professional portrait shown beside consultations and prices.
+export const CONSULTATION_PORTRAIT = {
+  image: coaching,
+  alt: 'Chris Broomhead in a navy shirt against a pale ribbed wall, looking straight at the camera.',
+  position: '50% 18%',
+};
+
 export const ARENAS: Arena[] = [
   {
     id: 'stage',

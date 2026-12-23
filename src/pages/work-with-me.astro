@@ -7,11 +7,12 @@ import Pipeline from '~/components/site/Pipeline.astro';
 import Faq from '~/components/site/Faq.astro';
 import CtaButton from '~/components/site/CtaButton.astro';
 import { getPermalink } from '~/utils/permalinks';
+import { CONSULTATION_PORTRAIT } from '~/config/hall-of-fame';
 
 const metadata = {
   title: 'Work with me — consultations and prices',
   description:
-    'Protocol design consultations with Chris Broomhead: free 15-minute suitability call, £50 15-minute session, £100 30-minute review, £150 60-minute comprehensive consultation.',
+    'Protocol design consultations with Chris Broomhead: £50 15-minute session, £100 30-minute review, £150 60-minute comprehensive consultation.',
 };
 
 const inScope = [
@@ -53,11 +54,14 @@ const faqs = [
     idx="01"
     label="Consultations"
     lines={['Consultations', '<em>and prices.</em>']}
-    lead="Every session runs on Zoom. Paid sessions are paid by card at booking. Each one includes a review of what you send before the call, and a written summary after it."
+    lead="Every session runs on Zoom and is paid by card at booking. Each one includes a review of what you send before the call, and a written summary after it."
+    image={CONSULTATION_PORTRAIT.image}
+    imageAlt={CONSULTATION_PORTRAIT.alt}
+    imagePosition={CONSULTATION_PORTRAIT.position}
+    caption={['Chris Broomhead', 'Your consultant']}
   >
     <div class="flex flex-col gap-4 sm:flex-row">
       <CtaButton href={getPermalink('/book')}>Book a consultation</CtaButton>
-      <CtaButton href={getPermalink('/book#suitability')} variant="ghost">Free suitability call</CtaButton>
     </div>
   </PageHero>
 

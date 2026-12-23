@@ -21,7 +21,7 @@ interface LinkItem {
 }
 
 const links: LinkItem[] = [
-  { text: 'Book a consultation', meta: 'from free', href: getPermalink('/book'), primary: true },
+  { text: 'Book a consultation', meta: 'from £50', href: getPermalink('/book'), primary: true },
   ...OFFERS.slice(0, 2).map((o) => ({
     text: o.shortName,
     meta: `${o.duration} · ${o.priceLabel}`,

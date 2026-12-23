@@ -36,7 +36,6 @@ export const footerColumns: { title: string; links: NavLink[] }[] = [
       { text: 'Consultations and prices', href: getPermalink('/work-with-me') },
       { text: 'Consultation overview', href: getPermalink('/work-with-me/protocol-design') },
       { text: 'Book a consultation', href: getPermalink('/book') },
-      { text: 'Free suitability call', href: getPermalink('/book#suitability') },
       ...launched
         .filter((s) => !['consultations', 'free-guides', 'newsletter'].includes(s.id))
         .map((s) => ({ text: s.label, href: getPermalink(s.path) })),

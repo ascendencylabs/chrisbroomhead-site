@@ -15,7 +15,7 @@ You must be 18 or over to book.
 
 ## 2. Booking and payment
 
-Consultations are booked through Calendly. Prices are shown in GBP on this website and on the booking page, and are payable in full by card at the time of booking through Stripe. The free suitability call is free of charge.
+Consultations are booked through Calendly. Prices are shown in GBP on this website and on the booking page, and are payable in full by card at the time of booking through Stripe.
 
 ## 3. Your preparation
 
