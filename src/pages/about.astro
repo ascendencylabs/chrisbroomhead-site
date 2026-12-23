@@ -4,6 +4,7 @@ import PageHero from '~/components/site/PageHero.astro';
 import SectionHead from '~/components/site/SectionHead.astro';
 import CtaButton from '~/components/site/CtaButton.astro';
 import SocialStrip from '~/components/site/SocialStrip.astro';
+import ProgressionChapters from '~/components/site/ProgressionChapters.astro';
 import { STATS } from '~/data/site';
 import { getPermalink } from '~/utils/permalinks';
 
@@ -109,17 +110,19 @@ const timeline = [
     </div>
   </section>
 
+  <ProgressionChapters />
+
   <SocialStrip label="Follow along" />
 
   <section class="section" aria-labelledby="about-cta">
     <div class="wrap">
       <div class="panel flex flex-col items-start justify-between gap-8 md:flex-row md:items-end">
         <div>
-          <p class="eyebrow"><span class="idx">→</span> Not sure where to start?</p>
-          <h2 id="about-cta" class="display display-m mt-5">Book the free <em>15-minute call.</em></h2>
-          <p class="mt-4 max-w-lg">You will leave knowing which session fits.</p>
+          <p class="eyebrow"><span class="idx">→</span> Ready to start?</p>
+          <h2 id="about-cta" class="display display-m mt-5">Book a <em>consultation.</em></h2>
+          <p class="mt-4 max-w-lg">Sessions from £50, booked and paid online.</p>
         </div>
-        <CtaButton href={getPermalink('/book#suitability')}>Book the free call</CtaButton>
+        <CtaButton href={getPermalink('/book')}>Book a consultation</CtaButton>
       </div>
     </div>
   </section>

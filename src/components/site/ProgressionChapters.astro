@@ -1,0 +1,160 @@
+---
+// The bodybuilding progression and the two documented tummy tuck journeys.
+// Renders nothing unless the content has been reviewed (see src/config/progression.ts).
+import { existsSync, readdirSync } from 'node:fs';
+import { join } from 'node:path';
+import sharp from 'sharp';
+import SectionHead from '~/components/site/SectionHead.astro';
+import {
+  CHAPTERS,
+  JOURNEYS,
+  JOURNEY_SOURCE,
+  IS_REVIEW_PREVIEW,
+  SHOW_PROGRESSION,
+  youtubeUrl,
+} from '~/config/progression';
+
+// Private photographs live in a git-ignored folder and are read at build time ONLY in a founder
+// review build. They are inlined as small thumbnails, never imported, so no private file can be
+// emitted into dist by a production build (an import.meta.glob would emit them all).
+const PREVIEW_DIR = join(process.cwd(), 'src', 'assets', 'private-preview');
+
+interface Thumb {
+  uri: string;
+  w: number;
+  h: number;
+}
+
+const loadThumbs = async (id: string): Promise<Thumb[]> => {
+  if (!SHOW_PROGRESSION || !existsSync(PREVIEW_DIR)) return [];
+  const files = readdirSync(PREVIEW_DIR)
+    .filter((f) => f.startsWith(`${id}__`) && /\.(jpe?g|png|webp)$/i.test(f))
+    .sort();
+  return Promise.all(
+    files.map(async (f) => {
+      const { data, info } = await sharp(join(PREVIEW_DIR, f))
+        .resize({ width: 480, height: 600, fit: 'cover' })
+        .webp({ quality: 72 })
+        .toBuffer({ resolveWithObject: true });
+      return { uri: `data:image/webp;base64,${data.toString('base64')}`, w: info.width, h: info.height };
+    })
+  );
+};
+
+const withPhotos = await Promise.all(CHAPTERS.map(async (c) => ({ ...c, photos: await loadThumbs(c.id) })));
+const chapters = withPhotos.filter((c) => c.photos.length > 0);
+const fmt = (iso: string): string =>
+  new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-GB', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    timeZone: 'UTC',
+  });
+---
+
+{
+  SHOW_PROGRESSION && (
+    <>
+      {IS_REVIEW_PREVIEW && (
+        <div class="wrap pt-6">
+          <p class="meta border border-[var(--cb-amber)] px-4 py-3 text-[var(--cb-amber)]">
+            Founder review build. This section is hidden on the live site until Chris approves it.
+          </p>
+        </div>
+      )}
+
+      {chapters.length > 0 && (
+        <section class="section relative" aria-labelledby="about-progression">
+          <div class="wrap">
+            <SectionHead
+              idx="A.3"
+              label="Progression"
+              lead="Where I started, how the physique was built, and the stage."
+            >
+              <span id="about-progression">
+                The body of <em>work.</em>
+              </span>
+            </SectionHead>
+            <ol class="mt-14 border-t border-[var(--cb-line-strong)]">
+              {chapters.map((c, i) => (
+                <li class="border-b border-[var(--cb-line)] py-10" data-reveal style={`--d:${i}`}>
+                  <div class="grid gap-6 lg:grid-cols-[16rem_1fr] lg:gap-14">
+                    <div>
+                      <span class="meta uppercase tracking-[0.14em] text-[var(--cb-amber)]">{c.n}</span>
+                      <h3 class="h3 mt-2">{c.title}</h3>
+                      <p class="mt-2 max-w-xs">{c.line}</p>
+                    </div>
+                    <ul class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+                      {c.photos.map((p) => (
+                        <li class="plate">
+                          <div class="plate__img aspect-[4/5]">
+                            <img
+                              src={p.uri}
+                              alt={c.alt}
+                              width={p.w}
+                              height={p.h}
+                              loading="lazy"
+                              decoding="async"
+                              class="h-full w-full object-cover"
+                            />
+                          </div>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </section>
+      )}
+
+      <section class="section relative" aria-labelledby="about-journeys">
+        <div class="grid-lines" aria-hidden="true" />
+        <div class="wrap relative">
+          <SectionHead
+            idx="A.4"
+            label="Documented"
+            lead="Two surgeries, documented in videos on my YouTube channel. Dates are the upload dates, not surgery dates. This is my own account, not medical advice."
+          >
+            <span id="about-journeys">
+              The tummy tuck, <em>on camera.</em>
+            </span>
+          </SectionHead>
+          <div class="mt-14 grid gap-12 lg:grid-cols-2 lg:gap-16">
+            {JOURNEYS.map((j) => (
+              <div data-reveal>
+                <h3 class="h3">{j.title}</h3>
+                <p class="meta mt-2">{j.summary}</p>
+                <ol class="mt-6 border-t border-[var(--cb-line-strong)]">
+                  {j.parts.map((p) => (
+                    <li class="grid grid-cols-[3.5rem_1fr] items-baseline gap-4 border-b border-[var(--cb-line)] py-4 sm:grid-cols-[3.5rem_1fr_auto]">
+                      <span class="meta text-[var(--cb-amber)]">Part {p.part}</span>
+                      <a
+                        href={youtubeUrl(p.videoId)}
+                        rel="noopener noreferrer"
+                        target="_blank"
+                        class="underline-offset-4 hover:underline"
+                      >
+                        {p.title}
+                        <span class="sr-only"> (opens on YouTube)</span>
+                      </a>
+                      <span class="meta col-start-2 sm:col-start-auto">{fmt(p.uploaded)}</span>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            ))}
+          </div>
+          <p class="meta mt-8">
+            Source:{' '}
+            <a href={JOURNEY_SOURCE.url} rel="noopener noreferrer" target="_blank" class="underline underline-offset-4">
+              {JOURNEY_SOURCE.channel}
+            </a>{' '}
+            on YouTube, links checked {JOURNEY_SOURCE.checked}.
+          </p>
+        </div>
+      </section>
+    </>
+  )
+}

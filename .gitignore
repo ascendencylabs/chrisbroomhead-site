@@ -26,3 +26,5 @@ pnpm-lock.yaml
 pnpm-workspace.yaml
 
 .astro
+# founder photographs under review: private, never committed
+src/assets/private-preview/
