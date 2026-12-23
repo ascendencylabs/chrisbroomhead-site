@@ -839,7 +839,7 @@ button.enc-cat[hidden] {
   color: rgb(225 228 233 / 0.78);
 }
 .r-footer .r-brand {
-  color: var(--cb-ground);
+  color: var(--cb-ink);
   font-size: 2.1rem;
 }
 .r-footer .r-kicker {
