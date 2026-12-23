@@ -1,4 +1,6 @@
 ---
+// Homepage: the site's argument made visible. Two columns, divided by one ruled line:
+// what the evidence settles, and what it does not. Hypotheses sit below, apart.
 import Layout from '~/layouts/PageLayout.astro';
 import StructuredData from '~/components/common/StructuredData.astro';
 import EncSearch from '~/components/research/EncSearch.astro';
@@ -7,23 +9,36 @@ import { SITE } from 'astrowind:config';
 import { CONTACT, SOCIALS } from '~/data/site';
 import { getPermalink } from '~/utils/permalinks';
 import { ENCYCLOPAEDIA_PATH, EVIDENCE_STATUS, slugPath } from '~/config/encyclopaedia';
-import { getEntries, groupByCategory, toSearchItem, categoryId } from '~/utils/encyclopaedia';
+import { getEntries, toSearchItem, type EncEntry } from '~/utils/encyclopaedia';
+import { smartQuotes } from '~/utils/typography';
 
 const entries = await getEntries();
 const items = entries.map(toSearchItem);
-const groups = groupByCategory(entries);
 const drafts = entries.filter((e) => e.data.approval !== 'approved').length;
+const settled = entries.filter((e) => e.data.evidenceStatus === 'established');
+const unsettled = entries.filter((e) => e.data.evidenceStatus !== 'established');
 
-// Terms offered as quick starts, only where the entry exists in this build.
-const starters = ['cb1-receptor', 'thc', 'fascia', 'protective-guarding', 'couch-lock', 'motor-learning']
-  .map((slug) => entries.find((e) => e.id === slug))
-  .filter((e): e is NonNullable<typeof e> => Boolean(e));
+// A hypothesis can be listed by more than one entry; show each once, credited to every entry that carries it.
+const hypotheses = [
+  ...entries
+    .flatMap((e) => e.data.hypotheses.map((h) => ({ h, from: e })))
+    .reduce((map, { h, from }) => {
+      const hit = map.get(h.id);
+      map.set(h.id, { h, from: [...(hit?.from ?? []), from] });
+      return map;
+    }, new Map<string, { h: EncEntry['data']['hypotheses'][number]; from: EncEntry[] }>())
+    .values(),
+].sort((a, b) => a.h.id.localeCompare(b.h.id));
+
+const short = (s: string, n = 120) => (s.length > n ? s.slice(0, s.lastIndexOf(' ', n)) + '…' : s);
 
 const metadata = {
   title: 'Chris Broomhead — Research notes and encyclopaedia',
   ignoreTitleTemplate: true,
   description:
     'A research-first encyclopaedia of cannabinoid physiology, fascia, protective guarding and motor learning. Neutral definitions, evidence status on every entry, and hypotheses clearly labelled.',
+  // This page quotes draft summaries and hypotheses, so it stays out of search until every entry is approved.
+  ...(drafts > 0 && { robots: { index: false, follow: false } }),
 };
 
 const structuredData = {
@@ -47,29 +62,6 @@ const structuredData = {
     },
   ],
 };
-
-const principles = [
-  {
-    k: '01',
-    t: 'Neutral definitions first',
-    d: 'Every entry opens with one plain sentence that says what the term means, before any argument about it.',
-  },
-  {
-    k: '02',
-    t: 'Evidence status on every entry',
-    d: 'Established, partly established, contested, limited human evidence, or colloquial. The label is about the definition, and says how settled it is.',
-  },
-  {
-    k: '03',
-    t: 'Hypotheses kept apart',
-    d: 'Ideas that are not yet evidence sit in a clearly marked draft-hypothesis box, with what would support them and what would weaken them.',
-  },
-  {
-    k: '04',
-    t: 'Sources and revisions in view',
-    d: 'Each entry lists its sources, says whether each has been checked, and keeps a dated revision history at a stable address.',
-  },
-];
 ---
 
 <Layout metadata={metadata} surface="research">
@@ -77,186 +69,386 @@ const principles = [
     <StructuredData schema={structuredData} />
   </Fragment>
 
-  <div class="pt-[4.5rem]">
-    <PreviewBanner drafts={drafts} />
-  </div>
+  <div class="pt-[4.5rem]"><PreviewBanner drafts={drafts} /></div>
 
-  <!-- Hero: search first, one dominant plate bleeding off the right edge -->
-  <section class="r-hero" aria-labelledby="home-title">
-    <div class="r-hero__text">
-      <p class="r-kicker r-kicker--rule">Research notes · Encyclopaedia</p>
-      <h1 id="home-title" class="r-display mt-7 max-w-[15ch] text-[clamp(2.9rem,5vw,5.3rem)]">
-        What is <em>established</em>, what is not, and how to tell the <em>difference.</em>
+  <section class="h-bar">
+    <div class="wrap h-bar__in">
+      <h1 class="h-bar__t">
+        A working encyclopaedia of cannabinoid physiology, fascia, protective guarding and motor learning. Every entry
+        says how settled it is.
       </h1>
+      <div class="h-bar__s"><EncSearch items={items} mode="panel" id="home-q" /></div>
+    </div>
+  </section>
 
-      <div class="mt-9 max-w-2xl md:mt-10">
-        <EncSearch items={items} mode="panel" id="home-q" />
+  <section class="h-split" aria-label="What is settled and what is not">
+    <div class="wrap h-split__grid">
+      <div class="h-col h-col--settled">
+        <h2 class="h-head">Settled</h2>
+        <p class="h-sub">{settled.length} entries with a standard, widely accepted definition.</p>
+        <ul>
+          {
+            settled.map((e) => (
+              <li>
+                <a href={getPermalink(slugPath(e.id))}>
+                  <span class="h-t">
+                    <span class="r-dot" data-status={e.data.evidenceStatus} aria-hidden="true" />
+                    {e.data.title}
+                    {e.data.abbreviation && e.data.abbreviation.length <= 4 && (
+                      <span class="h-tag">{e.data.abbreviation}</span>
+                    )}
+                  </span>
+                  <span class="h-d">{smartQuotes(short(e.data.summary))}</span>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
       </div>
 
-      {
-        starters.length > 0 && (
-          <div class="mt-5 max-w-2xl">
-            <p class="r-kicker">Start with</p>
-            <ul class="r-starters mt-1">
-              {starters.map((e) => (
-                <li>
-                  <a href={getPermalink(slugPath(e.id))}>
-                    {e.data.abbreviation && e.data.abbreviation.length <= 4 ? e.data.abbreviation : e.data.title}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </div>
-        )
-      }
-
-      <p class="r-lede mt-7">
-        A working encyclopaedia of cannabinoid physiology, fascia, protective guarding and motor learning. Plain
-        definitions first. Evidence status on every entry. Hypotheses labelled as hypotheses.
-      </p>
-    </div>
-
-    <figure class="r-plate">
-      <img
-        src={getPermalink('/art/home.svg')}
-        width="640"
-        height="800"
-        alt="Abstract drawing: fine ivory and blue lines twisting together in a ribbon against a dark ground."
-        fetchpriority="high"
-        decoding="async"
-      />
-      <figcaption>
-        Plate I. A schematic of twisting fibres, drawn for this site. An illustration, not anatomy.
-      </figcaption>
-    </figure>
-  </section>
-
-  <!-- The five evidence labels, as a single quiet line -->
-  <section class="r-rule" aria-label="Evidence labels used in the encyclopaedia">
-    <div class="wrap flex flex-col gap-4 py-6 md:flex-row md:items-center md:gap-10">
-      <p class="r-kicker shrink-0">Evidence labels</p>
-      <ul class="r-legend">
-        {
-          Object.entries(EVIDENCE_STATUS).map(([key, v]) => (
-            <li>
-              <span class="r-dot" data-status={key} aria-hidden="true" />
-              {v.label}
-            </li>
-          ))
-        }
-      </ul>
-    </div>
-  </section>
-
-  <!-- The standing claim -->
-  <section class="r-rule r-section r-section--tight" aria-labelledby="stance-title">
-    <div class="wrap">
-      <h2 id="stance-title" class="r-kicker r-kicker--rule">What this site does not claim</h2>
-      <p class="r-statement mt-10">
-        No entry claims that THC <em>directly relaxes fascia</em>, or that it <em>improves motor performance.</em>
-      </p>
-      <p class="r-lede mt-8">
-        Where those questions are open, the entry says so and sets out what evidence would answer them.
-      </p>
-    </div>
-  </section>
-
-  <!-- First collection -->
-  <section class="r-rule r-section" aria-labelledby="collection-title">
-    <div class="wrap grid gap-14 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-24">
-      <div class="lg:sticky lg:top-28 lg:self-start">
-        <p class="r-kicker r-kicker--rule">First collection</p>
-        <h2 id="collection-title" class="r-h2 mt-6">
-          {entries.length} entries in <em>{groups.length} categories.</em>
-        </h2>
-        <p class="mt-10">
-          <a class="r-arrow" href={getPermalink(ENCYCLOPAEDIA_PATH)}
-            >Open the A–Z index <span aria-hidden="true">→</span></a
-          >
+      <div class="h-col h-col--open">
+        <h2 class="h-head h-head--open">Unsettled</h2>
+        <p class="h-sub">
+          {unsettled.length} entries where the definition, the mechanism or the scope is debated, or the word is everyday
+          language and not a measure.
         </p>
-      </div>
-
-      <div>
-        {
-          groups.map((g) => (
-            <a class="r-catrow" href={`${getPermalink(ENCYCLOPAEDIA_PATH)}#${categoryId(g.category)}`}>
-              <span class="r-catrow__name">{g.category}</span>
-              <span class="r-catrow__count">
-                {g.entries.length} {g.entries.length === 1 ? 'entry' : 'entries'}
-              </span>
-              <span class="r-catrow__terms">
-                {g.entries.map((e) => e.data.abbreviation || e.data.title).join(' · ')}
-              </span>
-            </a>
-          ))
-        }
+        <ul>
+          {
+            unsettled.map((e) => (
+              <li>
+                <a href={getPermalink(slugPath(e.id))}>
+                  <span class="h-t">
+                    <span class="r-dot" data-status={e.data.evidenceStatus} aria-hidden="true" />
+                    {e.data.title}
+                    <span class="h-tag">{EVIDENCE_STATUS[e.data.evidenceStatus].label}</span>
+                  </span>
+                  <span class="h-d">{smartQuotes(short(e.data.summary))}</span>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
       </div>
     </div>
   </section>
 
-  <!-- Method, on the dark ground -->
-  <section class="r-night r-section" id="method" aria-labelledby="method-title">
+  <section class="h-hyp" aria-labelledby="h-hyp-t">
     <div class="wrap">
-      <p class="r-kicker r-kicker--rule">Method</p>
-      <h2 id="method-title" class="r-h2 mt-6 max-w-3xl">How an entry is written <em>and labelled.</em></h2>
-      <ol class="mt-16 grid gap-x-16 md:grid-cols-2">
+      <h2 id="h-hyp-t" class="h-hyp__t">Ideas that are not yet evidence</h2>
+      <p class="h-hyp__lede">
+        Each is kept in a marked box inside its entry, with what would support it and what would weaken it. No entry
+        claims that THC directly relaxes fascia, or that it improves motor performance.
+      </p>
+      <ol class="h-hyp__list">
         {
-          principles.map((p) => (
-            <li class="r-principle">
-              <span class="r-principle__n" aria-hidden="true">
-                {Number(p.k)}
-              </span>
-              <h3>{p.t}</h3>
-              <p>{p.d}</p>
+          hypotheses.map(({ h, from }) => (
+            <li>
+              <p class="h-hyp__s">{smartQuotes(h.statement)}</p>
+              <p class="h-hyp__m">
+                {h.id} · in{' '}
+                {from.map((e, i) => (
+                  <>
+                    <a href={getPermalink(slugPath(e.id))}>{e.data.title}</a>
+                    {i < from.length - 1 ? ', ' : ''}
+                  </>
+                ))}
+              </p>
             </li>
           ))
         }
       </ol>
-
-      <div class="mt-16 border-t border-[var(--r-night-line)] pt-10">
-        <h3 class="r-kicker">The evidence labels</h3>
-        <dl class="mt-7 grid gap-x-16 gap-y-7 md:grid-cols-2">
-          {
-            Object.entries(EVIDENCE_STATUS).map(([key, s]) => (
-              <div>
-                <dt class="flex items-center font-[var(--r-serif)] text-[1.3rem] text-[var(--cb-ground)]">
-                  <span class="r-dot" data-status={key} aria-hidden="true" />
-                  {s.label}
-                </dt>
-                <dd class="mt-1.5 max-w-md pl-[1.17rem] leading-7">{s.blurb}</dd>
-              </div>
-            ))
-          }
-        </dl>
-      </div>
     </div>
   </section>
 
-  <!-- Editor, and the commercial route -->
-  <section class="r-section" aria-labelledby="editor-title">
-    <div class="wrap grid gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-24">
-      <h2 id="editor-title" class="r-kicker r-kicker--rule">Editor</h2>
+  <section class="h-key" aria-labelledby="h-key-t">
+    <div class="wrap h-key__grid">
+      <h2 id="h-key-t" class="h-key__t">The five evidence labels</h2>
+      <dl class="h-key__list">
+        {
+          Object.entries(EVIDENCE_STATUS).map(([key, s]) => (
+            <div>
+              <dt>
+                <span class="r-dot" data-status={key} aria-hidden="true" />
+                {s.label}
+              </dt>
+              <dd>{s.blurb}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
+  </section>
+
+  <section class="h-ed" aria-labelledby="h-ed-t">
+    <div class="wrap h-ed__grid">
+      <h2 id="h-ed-t" class="h-ed__t">Editor</h2>
       <div>
-        <p
-          class="r-serif max-w-2xl text-[clamp(1.5rem,2.4vw,2.1rem)] leading-[1.3] tracking-tight text-[var(--cb-ink)]"
-        >
+        <p class="h-ed__s">
           Written and edited by Chris Broomhead. Entries are drafts until they have been reviewed and explicitly
           approved.
         </p>
-        <p class="mt-6 max-w-xl text-[1.02rem] leading-7">
+        <p class="h-ed__c">
           Corrections are welcome at{' '}
           <a class="r-link [overflow-wrap:anywhere]" href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a>.
         </p>
-        <p class="mt-10 flex flex-wrap gap-x-10 gap-y-4">
+        <p class="h-ed__links">
+          <a class="r-arrow" href={getPermalink(ENCYCLOPAEDIA_PATH)}>The A–Z index <span aria-hidden="true">→</span></a>
           <a class="r-arrow" href={getPermalink('/about')}>About Chris <span aria-hidden="true">→</span></a>
           <a class="r-arrow" href={getPermalink('/work-with-me')}
             >One-to-one consultations <span aria-hidden="true">→</span></a
-          >
-          <a class="r-arrow" href={getPermalink('/work-with-me/protocol-design')}
-            >Consultation overview <span aria-hidden="true">→</span></a
           >
         </p>
       </div>
     </div>
   </section>
 </Layout>
+
+<style>
+  .h-bar {
+    border-bottom: 1px solid var(--cb-line-strong);
+  }
+  .h-bar__in {
+    display: grid;
+    gap: 1.1rem;
+    padding-block: 1.25rem;
+    align-items: center;
+  }
+  @media (min-width: 62rem) {
+    .h-bar__in {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 34rem);
+      gap: 4rem;
+    }
+  }
+  .h-bar__t {
+    max-width: 44rem;
+    font-size: 1rem;
+    font-weight: 400;
+    line-height: 1.5;
+    color: var(--cb-ink-2);
+    text-wrap: pretty;
+  }
+
+  .h-split__grid {
+    display: grid;
+  }
+  @media (min-width: 62rem) {
+    .h-split__grid {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+  }
+  .h-col {
+    padding-block: clamp(2rem, 4vw, 3.5rem) clamp(3rem, 6vw, 5rem);
+  }
+  .h-col--open {
+    border-top: 1px solid var(--cb-ink);
+  }
+  @media (min-width: 62rem) {
+    .h-col--settled {
+      padding-right: clamp(2rem, 4vw, 4rem);
+    }
+    .h-col--open {
+      padding-left: clamp(2rem, 4vw, 4rem);
+      border-top: 0;
+      border-left: 1px solid var(--cb-ink);
+    }
+  }
+  .h-head {
+    font-family: var(--r-serif);
+    font-weight: 400;
+    font-size: clamp(3.6rem, 9.2vw, 9.6rem);
+    line-height: 0.86;
+    letter-spacing: -0.05em;
+    margin-left: -0.03em;
+    color: var(--cb-ink);
+  }
+  .h-head--open {
+    color: var(--cb-amber);
+  }
+  .h-sub {
+    margin-top: 1.1rem;
+    max-width: 32rem;
+    min-height: calc(2 * 1.55em);
+    font-size: 0.98rem;
+    line-height: 1.55;
+    color: var(--cb-ink-2);
+  }
+  .h-col ul {
+    list-style: none;
+    margin: clamp(1.4rem, 3vw, 2.4rem) 0 0;
+    padding: 0;
+    border-top: 1px solid var(--cb-line-strong);
+  }
+  .h-col li + li {
+    border-top: 1px solid var(--cb-line);
+  }
+  .h-col li a {
+    display: block;
+    padding-block: 0.95rem;
+    text-decoration: none;
+    color: inherit;
+  }
+  .h-t {
+    display: flex;
+    align-items: center;
+    font-family: var(--r-serif);
+    font-size: clamp(1.4rem, 2.1vw, 1.9rem);
+    line-height: 1.15;
+    letter-spacing: -0.015em;
+    color: var(--cb-ink);
+    transition: color 0.15s ease-out;
+  }
+  .h-col li a:hover .h-t,
+  .h-col li a:focus-visible .h-t {
+    color: var(--cb-amber);
+  }
+  .h-tag {
+    margin-left: auto;
+    padding-left: 1rem;
+    font-family: var(--font-sans, inherit);
+    font-size: 0.8rem;
+    letter-spacing: 0;
+    white-space: nowrap;
+    color: var(--cb-ink-3);
+  }
+  .h-d {
+    display: block;
+    margin-top: 0.3rem;
+    padding-left: 1.17rem;
+    font-size: 0.9rem;
+    line-height: 1.5;
+    color: var(--cb-ink-3);
+  }
+
+  .h-hyp {
+    background: var(--r-night);
+    color: var(--cb-ground);
+    padding-block: clamp(4rem, 8vw, 7rem);
+  }
+  .h-hyp__t {
+    font-family: var(--r-serif);
+    font-weight: 400;
+    font-size: clamp(2rem, 4vw, 3.4rem);
+    line-height: 1.05;
+    letter-spacing: -0.025em;
+    color: var(--cb-ground);
+  }
+  .h-hyp__lede {
+    margin-top: 1.2rem;
+    max-width: 40rem;
+    font-size: 1rem;
+    line-height: 1.6;
+    color: rgb(245 241 232 / 0.78);
+  }
+  .h-hyp__list {
+    list-style: none;
+    padding: 0;
+    margin: 2.5rem 0 0;
+    display: grid;
+    gap: 0.5rem 4rem;
+    border-top: 1px solid var(--r-night-line);
+  }
+  @media (min-width: 62rem) {
+    .h-hyp__list {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  .h-hyp__list li {
+    padding-block: 1.6rem 1.4rem;
+  }
+  .h-hyp__s {
+    max-width: 44ch;
+    font-family: var(--r-serif);
+    font-size: clamp(1.15rem, 1.5vw, 1.4rem);
+    line-height: 1.4;
+    color: var(--cb-ground);
+  }
+  .h-hyp__m {
+    margin-top: 0.8rem;
+    font-size: 0.85rem;
+    color: rgb(245 241 232 / 0.7);
+  }
+  .h-hyp__m a {
+    color: var(--r-cobalt-light);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+  }
+
+  .h-key {
+    padding-block: clamp(3.5rem, 7vw, 6rem);
+    border-bottom: 1px solid var(--cb-line-strong);
+  }
+  .h-key__grid,
+  .h-ed__grid {
+    display: grid;
+    gap: 2rem;
+  }
+  @media (min-width: 62rem) {
+    .h-key__grid,
+    .h-ed__grid {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      gap: clamp(3rem, 8vw, 8rem);
+    }
+  }
+  .h-key__t,
+  .h-ed__t {
+    font-family: var(--r-serif);
+    font-weight: 400;
+    font-size: clamp(1.7rem, 2.6vw, 2.4rem);
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    color: var(--cb-ink);
+  }
+  .h-key__list {
+    display: grid;
+    gap: 0;
+    border-top: 1px solid var(--cb-line-strong);
+  }
+  .h-key__list > div {
+    display: grid;
+    gap: 0.2rem 2rem;
+    padding-block: 0.9rem;
+    border-bottom: 1px solid var(--cb-line);
+  }
+  @media (min-width: 40rem) {
+    .h-key__list > div {
+      grid-template-columns: 13rem minmax(0, 1fr);
+    }
+  }
+  .h-key__list dt {
+    display: flex;
+    align-items: center;
+    font-family: var(--r-serif);
+    font-size: 1.2rem;
+    color: var(--cb-ink);
+  }
+  .h-key__list dd {
+    font-size: 0.95rem;
+    line-height: 1.55;
+    color: var(--cb-ink-2);
+  }
+
+  .h-ed {
+    padding-block: clamp(4rem, 8vw, 7rem);
+  }
+  .h-ed__s {
+    max-width: 34ch;
+    font-family: var(--r-serif);
+    font-size: clamp(1.5rem, 2.4vw, 2.1rem);
+    line-height: 1.28;
+    letter-spacing: -0.012em;
+    color: var(--cb-ink);
+  }
+  .h-ed__c {
+    margin-top: 1.4rem;
+    font-size: 1.02rem;
+    line-height: 1.7;
+    color: var(--cb-ink-2);
+  }
+  .h-ed__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem 2.5rem;
+    margin-top: 2.2rem;
+  }
+</style>
