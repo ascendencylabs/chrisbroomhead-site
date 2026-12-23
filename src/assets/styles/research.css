@@ -204,6 +204,9 @@ html[data-surface='research'] .burger {
 .r-rule {
   border-top: 1px solid var(--cb-line-strong);
 }
+.r-section--tight {
+  padding-block: clamp(3.5rem, 7vw, 6.5rem);
+}
 
 /* ---------- Plates (artwork) ---------- */
 
@@ -238,7 +241,7 @@ html[data-surface='research'] .burger {
   grid-template-columns: minmax(0, 1fr);
 }
 .r-hero__text {
-  padding: clamp(2.5rem, 5vw, 5rem) var(--cb-gutter) clamp(3rem, 6vw, 5rem);
+  padding: clamp(2.5rem, 4.5vw, 4rem) var(--cb-gutter) clamp(2.5rem, 5vw, 4rem);
 }
 .r-hero .r-plate {
   width: 100%;
@@ -469,18 +472,7 @@ html[data-surface='research'] .burger {
 }
 @media (max-width: 47.99rem) {
   .r-tabs {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    scrollbar-width: none;
-    margin-inline: calc(var(--cb-gutter) * -1);
-    padding-inline: var(--cb-gutter);
-  }
-  .r-tabs::-webkit-scrollbar {
-    display: none;
-  }
-  button.enc-cat {
-    flex: none;
-    white-space: nowrap;
+    gap: 0 1.25rem;
   }
 }
 button.enc-cat {
@@ -645,9 +637,11 @@ button.enc-cat[hidden] {
 .r-letters {
   display: flex;
   flex-wrap: wrap;
-  gap: 0 0.2rem;
+  gap: 0;
   list-style: none;
-  padding: 0;
+  margin: 0;
+  padding: 0.35rem 0;
+  border-block: 1px solid var(--cb-line-strong);
 }
 .r-letters a {
   display: grid;
@@ -655,7 +649,7 @@ button.enc-cat[hidden] {
   min-width: 2.75rem;
   min-height: 2.75rem;
   font-family: var(--r-serif);
-  font-size: 1.5rem;
+  font-size: 1.35rem;
   color: var(--cb-ink);
   text-decoration: none;
 }

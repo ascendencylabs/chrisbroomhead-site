@@ -8,9 +8,12 @@ let _localImages: Record<string, () => Promise<unknown>> | undefined;
 const loadLocalImages = () => {
   if (_localImages) return _localImages;
   try {
-    _localImages = import.meta.glob(
-      '~/assets/images/**/*.{jpeg,jpg,png,tiff,webp,gif,svg,JPEG,JPG,PNG,TIFF,WEBP,GIF,SVG}'
-    );
+    // Founder portraits (chris-*) are retired from public pages: they are excluded here so they are
+    // never emitted into dist. The source files stay in the repo untouched.
+    _localImages = import.meta.glob([
+      '~/assets/images/**/*.{jpeg,jpg,png,tiff,webp,gif,svg,JPEG,JPG,PNG,TIFF,WEBP,GIF,SVG}',
+      '!~/assets/images/chris-*',
+    ]);
   } catch {
     _localImages = {};
   }
