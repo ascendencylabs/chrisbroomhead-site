@@ -1,6 +1,5 @@
 ---
 import Layout from '~/layouts/PageLayout.astro';
-import Image from '~/components/common/Image.astro';
 import StructuredData from '~/components/common/StructuredData.astro';
 import HeroField from '~/components/site/HeroField.astro';
 import CtaButton from '~/components/site/CtaButton.astro';
@@ -14,8 +13,6 @@ import Manifesto from '~/components/site/Manifesto.astro';
 import LeadForm from '~/components/site/LeadForm.astro';
 import Faq from '~/components/site/Faq.astro';
 import SocialStrip from '~/components/site/SocialStrip.astro';
-import portrait from '~/assets/images/chris-navy.jpg';
-import profileWide from '~/assets/images/chris-profile-wide.jpg';
 import { getAsset, getPermalink } from '~/utils/permalinks';
 import { SITE } from 'astrowind:config';
 import { CONTACT, SOCIALS, OFFERS, LEAD_MAGNET } from '~/data/site';
@@ -150,21 +147,20 @@ const heroLines = [
         <span class="crosshair -left-[7px] -top-[7px]" aria-hidden="true"></span>
         <span class="crosshair -bottom-[7px] -right-[7px]" aria-hidden="true"></span>
         <div class="plate__img aspect-[4/5]">
-          <Image
-            src={portrait}
-            alt="Chris Broomhead in a navy shirt, standing against a corrugated metal wall"
-            widths={[360, 540, 720, 1080]}
-            sizes="(max-width: 1023px) 88vw, 352px"
-            layout="none"
+          <img
+            src={getPermalink('/art/home.svg')}
+            alt="Abstract drawing: fine ivory and blue lines twisting together against a dark ground."
+            width="640"
+            height="800"
             loading="eager"
             fetchpriority="high"
-            format="webp"
-            class="object-[50%_18%]"
+            decoding="async"
+            class="h-full w-full object-cover"
           />
         </div>
         <figcaption class="plate__cap">
           <span class="meta">Fig. 01</span>
-          <span class="meta">Chris Broomhead · UK</span>
+          <span class="meta">Drawing</span>
         </figcaption>
       </figure>
     </div>
@@ -289,8 +285,8 @@ const heroLines = [
   </section>
 
   <Manifesto
-    image={profileWide}
-    alt="Chris Broomhead in profile, looking off camera"
+    image={getPermalink('/art/home-wide.svg')}
+    alt="Abstract drawing: fine ivory and blue lines flowing across a dark ground."
     text="A protocol written without bloodwork is a *guess.* Your markers decide what changes, and in what *order.*"
     attribution="Chris Broomhead"
   />

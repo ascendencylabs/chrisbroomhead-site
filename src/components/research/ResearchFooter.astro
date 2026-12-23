@@ -34,12 +34,12 @@ const columns = [
 ];
 ---
 
-<footer class="mt-auto border-t border-[var(--cb-line-strong)] pt-14">
-  <div class="wrap">
-    <div class="grid gap-12 lg:grid-cols-[1.3fr_2fr]">
+<footer class="r-footer">
+  <div class="wrap pb-10 pt-20 md:pt-28">
+    <div class="grid gap-14 lg:grid-cols-[1.2fr_2fr]">
       <div>
-        <p class="r-kicker">Research notes</p>
-        <p class="mt-4 max-w-sm text-[1.05rem] leading-7 text-[var(--cb-ink-2)]">
+        <a href={getPermalink('/')} class="r-brand" aria-label="Chris Broomhead, home">Chris <em>Broomhead</em></a>
+        <p class="mt-5 max-w-sm text-[1.02rem] leading-7">
           Definitions first. Evidence status on every entry. Hypotheses kept apart and labelled as hypotheses.
         </p>
       </div>
@@ -51,10 +51,7 @@ const columns = [
               <ul class="mt-4 space-y-3">
                 {col.links.map((l) => (
                   <li>
-                    <a
-                      class="text-[0.95rem] text-[var(--cb-ink-2)] no-underline hover:text-[var(--cb-ink)] hover:underline"
-                      href={l.href}
-                    >
+                    <a class="text-[0.95rem] no-underline hover:underline" href={l.href}>
                       {l.text}
                     </a>
                   </li>
@@ -66,8 +63,8 @@ const columns = [
       </div>
     </div>
 
-    <div class="mt-14 grid gap-6 border-t border-[var(--cb-line)] py-8 text-sm md:grid-cols-[1fr_auto] md:items-center">
-      <p class="max-w-3xl text-[0.82rem] leading-6 text-[var(--cb-ink-3)]">
+    <div class="r-rule mt-20 grid gap-6 border-t pt-8 text-sm md:grid-cols-[1fr_auto] md:items-center">
+      <p class="max-w-3xl text-[0.82rem] leading-6 text-[rgb(245_241_232_/_0.7)]">
         Educational and evidence-informed. Not medical advice. Nothing here diagnoses, treats or prevents any condition.{
           ' '
         }
@@ -76,20 +73,14 @@ const columns = [
       <div class="flex items-center gap-6">
         {
           legalLinks.map((l) => (
-            <a class="meta no-underline hover:text-[var(--cb-ink)]" href={l.href}>
+            <a class="text-[0.8rem] no-underline hover:underline" href={l.href}>
               {l.text}
             </a>
           ))
         }
         {
           socialLinks.map((s) => (
-            <a
-              href={s.href}
-              target="_blank"
-              rel="me noopener"
-              aria-label={`${s.label} ${s.handle}`}
-              class="text-[var(--cb-ink-3)] transition hover:text-[var(--cb-ink)]"
-            >
+            <a href={s.href} target="_blank" rel="me noopener" aria-label={`${s.label} ${s.handle}`} class="transition">
               <Icon name={s.icon} class="h-5 w-5" aria-hidden="true" />
             </a>
           ))

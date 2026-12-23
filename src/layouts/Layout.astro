@@ -39,6 +39,7 @@ const { language, textDirection } = I18N;
     <Favicons />
     <Font cssVariable="--font-display" preload />
     <Font cssVariable="--font-mono" />
+    {surface === 'research' && <Font cssVariable="--font-editorial" preload />}
     <CustomStyles />
     <ApplyColorMode />
     <Metadata {...metadata} />

@@ -4,9 +4,6 @@ import PageHero from '~/components/site/PageHero.astro';
 import SectionHead from '~/components/site/SectionHead.astro';
 import CtaButton from '~/components/site/CtaButton.astro';
 import SocialStrip from '~/components/site/SocialStrip.astro';
-import Image from '~/components/common/Image.astro';
-import photo from '~/assets/images/chris-grey.jpg';
-import smile from '~/assets/images/chris-smile.jpg';
 import { STATS } from '~/data/site';
 import { getPermalink } from '~/utils/permalinks';
 
@@ -41,10 +38,6 @@ const timeline = [
     label="About"
     lines={['Evidence first.', '<em>Everything written down.</em>']}
     lead="I'm Chris Broomhead. Made in Manchester, based in the UK."
-    image={photo}
-    imageAlt="Chris Broomhead in a grey T-shirt, looking off camera"
-    imagePosition="50% 20%"
-    caption={['Fig. A1', 'Chris Broomhead']}
   />
 
   <section class="section !pt-6" aria-labelledby="about-story">
@@ -101,17 +94,17 @@ const timeline = [
       </div>
       <figure class="plate self-end" data-reveal="clip">
         <div class="plate__img aspect-[4/5]">
-          <Image
-            src={smile}
-            alt="Chris Broomhead smiling, holding a phone, in a white T-shirt"
-            widths={[360, 540, 720, 1080]}
-            sizes="(max-width: 1023px) 88vw, 480px"
-            layout="none"
-            format="webp"
-            style="object-position:50% 20%"
+          <img
+            src={getPermalink('/art/home.svg')}
+            alt="Abstract drawing: fine ivory and blue lines twisting together against a dark ground."
+            width="640"
+            height="800"
+            loading="lazy"
+            decoding="async"
+            class="h-full w-full object-cover"
           />
         </div>
-        <figcaption class="plate__cap"><span class="meta">Fig. A2</span><span class="meta">UK</span></figcaption>
+        <figcaption class="plate__cap"><span class="meta">Fig. A1</span><span class="meta">Drawing</span></figcaption>
       </figure>
     </div>
   </section>

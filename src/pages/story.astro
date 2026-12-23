@@ -3,9 +3,6 @@ import Layout from '~/layouts/PageLayout.astro';
 import PageHero from '~/components/site/PageHero.astro';
 import SectionHead from '~/components/site/SectionHead.astro';
 import CtaButton from '~/components/site/CtaButton.astro';
-import Image from '~/components/common/Image.astro';
-import athlete from '~/assets/images/chris-athlete.jpg';
-import profile from '~/assets/images/chris-profile.jpg';
 import { socialById } from '~/config/socials';
 import { getPermalink } from '~/utils/permalinks';
 
@@ -55,10 +52,6 @@ const chapters = [
     label="Story"
     lines={['The crash.', 'The decline.', '<em>The rebuild.</em>']}
     lead="Before the consultations, there was a motorbike crash in Thailand, and everything that came after it."
-    image={profile}
-    imageAlt="Chris Broomhead, close-up, looking off camera"
-    imagePosition="50% 22%"
-    caption={['Fig. S1', 'Chris Broomhead']}
   />
 
   <section class="section !pt-6" aria-label="Chapters">
@@ -87,17 +80,17 @@ const chapters = [
     <div class="wrap grid items-center gap-14 lg:grid-cols-[1fr_1.1fr] lg:gap-20">
       <figure class="plate" data-reveal="clip">
         <div class="plate__img aspect-[4/5]">
-          <Image
-            src={athlete}
-            alt="Chris Broomhead in a training environment, opening a navy shirt"
-            widths={[360, 540, 720, 1080]}
-            sizes="(max-width: 1023px) 88vw, 520px"
-            layout="none"
-            format="webp"
-            style="object-position:50% 25%"
+          <img
+            src={getPermalink('/art/home.svg')}
+            alt="Abstract drawing: fine ivory and blue lines twisting together against a dark ground."
+            width="640"
+            height="800"
+            loading="lazy"
+            decoding="async"
+            class="h-full w-full object-cover"
           />
         </div>
-        <figcaption class="plate__cap"><span class="meta">Fig. S2</span><span class="meta">Now</span></figcaption>
+        <figcaption class="plate__cap"><span class="meta">Fig. S1</span><span class="meta">Drawing</span></figcaption>
       </figure>
       <div>
         <SectionHead idx="S.1" label="Now">

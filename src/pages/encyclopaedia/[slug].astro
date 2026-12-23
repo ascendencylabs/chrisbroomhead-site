@@ -6,6 +6,7 @@ import PreviewBanner from '~/components/research/PreviewBanner.astro';
 import { SITE } from 'astrowind:config';
 import { getPermalink } from '~/utils/permalinks';
 import { APPROVAL, ENCYCLOPAEDIA_PATH, EVIDENCE_STATUS, slugPath } from '~/config/encyclopaedia';
+import { smartQuotes } from '~/utils/typography';
 import { backlinks, getEntries } from '~/utils/encyclopaedia';
 import type { EncEntry } from '~/utils/encyclopaedia';
 
@@ -63,74 +64,99 @@ const structuredData = approved
     <PreviewBanner drafts={drafts} />
   </div>
 
-  <article class="pb-24 pt-12 md:pt-16" aria-labelledby="entry-title">
-    <div class="wrap">
-      <nav aria-label="Breadcrumb" class="r-kicker">
-        <a class="no-underline hover:underline" href={getPermalink('/')}>Home</a>
-        <span aria-hidden="true"> / </span>
-        <a class="no-underline hover:underline" href={getPermalink(ENCYCLOPAEDIA_PATH)}>Encyclopaedia</a>
-        <span aria-hidden="true"> / </span>
-        {d.category}
-      </nav>
-
-      <header class="mt-6 max-w-4xl">
-        <h1 id="entry-title" class="r-h1 text-[clamp(2.3rem,6vw,5rem)]">{d.title}</h1>
-        <p class="mt-5 flex flex-wrap items-center gap-2">
-          {d.abbreviation && <span class="enc-chip enc-chip--abbr">{d.abbreviation}</span>}
-          <span class:list={['enc-chip', d.evidenceStatus === 'established' && 'enc-chip--ok']}>{status.label}</span>
-          <span class:list={['enc-chip', !approved && 'enc-chip--draft']}>{APPROVAL[d.approval].label}</span>
-          <span class="enc-chip">{d.category}</span>
+  <article aria-labelledby="entry-title">
+    <header class="r-banner">
+      <img
+        src={getPermalink(`/art/${entry.id}.svg`)}
+        width="1600"
+        height="440"
+        alt=""
+        fetchpriority="high"
+        decoding="async"
+      />
+      <div class="wrap pb-12 pt-10 md:pb-20 md:pt-14">
+        <nav aria-label="Breadcrumb" class="r-kicker r-kicker--rule">
+          <a class="no-underline hover:underline" href={getPermalink('/')}>Home</a>
+          <span aria-hidden="true">&nbsp;/&nbsp;</span>
+          <a class="no-underline hover:underline" href={getPermalink(ENCYCLOPAEDIA_PATH)}>Encyclopaedia</a>
+          <span aria-hidden="true">&nbsp;/&nbsp;</span>
+          {d.category}
+        </nav>
+        <h1
+          id="entry-title"
+          class:list={[
+            'r-display mt-8',
+            d.title.length > 22
+              ? 'max-w-[22ch] text-[clamp(1.9rem,5.6vw,5.2rem)]'
+              : 'max-w-[14ch] text-[clamp(2.8rem,8vw,7.5rem)]',
+          ]}
+        >
+          {d.title}
+        </h1>
+        <p class="mt-7 flex flex-wrap items-center gap-x-6 gap-y-2 text-[0.85rem] text-[rgb(245_241_232_/_0.86)]">
+          {d.abbreviation && <span class="enc-chip !text-[var(--r-cobalt-light)]">{d.abbreviation}</span>}
+          <span class="r-night inline-flex items-center !bg-transparent">
+            <span class="r-dot" data-status={d.evidenceStatus} aria-hidden="true"></span>
+            {status.label}
+          </span>
+          <span class:list={['enc-chip', !approved && '!text-[#f4a08c]']}>{APPROVAL[d.approval].label}</span>
         </p>
-        {
-          d.aliases.length > 0 && (
-            <p class="mt-4 text-[0.98rem] text-[var(--cb-ink-3)]">
-              <span class="font-medium text-[var(--cb-ink-2)]">Also known as:</span> {d.aliases.join(' · ')}
-            </p>
-          )
-        }
-      </header>
+      </div>
+    </header>
 
-      <div class="mt-10 grid gap-12 lg:grid-cols-[minmax(0,42rem)_minmax(0,1fr)] lg:gap-20">
+    <div class="wrap pb-28 pt-14 md:pt-20">
+      <div class="grid gap-16 lg:grid-cols-[minmax(0,44rem)_minmax(0,1fr)] lg:gap-24">
         <div>
           <section aria-labelledby="def-h">
-            <h2 id="def-h" class="r-kicker">Definition</h2>
-            <p class="mt-3 text-[1.35rem] font-medium leading-9 tracking-tight text-[var(--cb-ink)]">{d.summary}</p>
+            <h2 id="def-h" class="r-kicker r-kicker--rule">Definition</h2>
+            <p class="r-definition mt-6">{smartQuotes(d.summary)}</p>
+            {
+              d.aliases.length > 0 && (
+                <p class="mt-6 text-[0.98rem] text-[var(--cb-ink-3)]">
+                  <span class="font-medium text-[var(--cb-ink-2)]">Also known as</span> {d.aliases.join(' · ')}
+                </p>
+              )
+            }
           </section>
 
-          <div class="enc-box mt-8" role="note" aria-labelledby="evidence-h">
-            <h2 id="evidence-h" class="r-kicker">Evidence status: {status.label}</h2>
-            <p class="mt-2 text-[0.98rem] leading-7 text-[var(--cb-ink-2)]">{status.blurb}</p>
+          <div class="r-evidence mt-12" role="note" aria-labelledby="evidence-h">
+            <h2 id="evidence-h" class="r-kicker">Evidence status</h2>
+            <p class="r-evidence__label mt-3">
+              <span class="r-dot" data-status={d.evidenceStatus} aria-hidden="true"></span>
+              {status.label}
+            </p>
+            <p class="mt-2 max-w-xl text-[1rem] leading-7 text-[var(--cb-ink-2)]">{status.blurb}</p>
             {
               !approved && (
-                <p class="mt-3 text-[0.98rem] leading-7 text-[var(--cb-ink-2)]">
-                  <strong class="text-[var(--cb-ink)]">{APPROVAL.draft.label}.</strong> {APPROVAL.draft.blurb}
+                <p class="mt-4 max-w-xl text-[1rem] leading-7 text-[var(--cb-ink-2)]">
+                  <strong class="text-[var(--cb-alert)]">{APPROVAL.draft.label}.</strong> {APPROVAL.draft.blurb}
                 </p>
               )
             }
           </div>
 
-          <div class="enc-prose mt-10">
+          <div class="enc-prose mt-14">
             <Content />
           </div>
 
           {
             d.hypotheses.length > 0 && (
-              <section class="mt-14" aria-labelledby="hyp-h">
-                <h2 id="hyp-h" class="r-kicker">
+              <section class="mt-20" aria-labelledby="hyp-h">
+                <h2 id="hyp-h" class="r-kicker r-kicker--rule">
                   Draft hypotheses
                 </h2>
-                <p class="mt-3 max-w-xl text-[0.98rem] leading-7 text-[var(--cb-ink-2)]">
+                <p class="mt-5 max-w-xl text-[1rem] leading-7 text-[var(--cb-ink-2)]">
                   Ideas, not findings. They are written down so they can be tested or discarded. Nothing in this box is
                   evidence, and none of it should be acted on.
                 </p>
-                <div class="mt-5 space-y-5">
+                <div class="mt-6 space-y-6">
                   {d.hypotheses.map((h) => (
                     <div class="enc-hyp" role="group" aria-label={`Draft hypothesis ${h.id}`}>
-                      <p class="flex flex-wrap items-center gap-2">
+                      <p class="flex flex-wrap items-center gap-x-5 gap-y-1">
                         <span class="enc-chip enc-chip--draft">Draft hypothesis · {h.id}</span>
                         <span class="enc-chip">Not evidence</span>
                       </p>
-                      <p class="mt-3 text-[1.08rem] font-medium leading-7 text-[var(--cb-ink)]">{h.statement}</p>
+                      <p class="r-serif mt-4 text-[1.4rem] leading-snug text-[var(--cb-ink)]">{h.statement}</p>
                       <dl>
                         <dt>Why it is asked</dt>
                         <dd>{h.basis}</dd>
@@ -147,17 +173,17 @@ const structuredData = approved
           }
         </div>
 
-        <aside class="space-y-10" aria-label="Entry details">
+        <aside class="r-aside space-y-12 lg:pt-1" aria-label="Entry details">
           {
             related.length > 0 && (
               <section aria-labelledby="rel-h">
                 <h2 id="rel-h" class="r-kicker">
                   Related terms
                 </h2>
-                <ul class="mt-3 space-y-2">
+                <ul class="mt-5 space-y-3">
                   {related.map((r) => (
                     <li>
-                      <a class="r-link text-[1.02rem]" href={getPermalink(slugPath(r.id))}>
+                      <a class="r-term" href={getPermalink(slugPath(r.id))}>
                         {r.data.title}
                       </a>
                     </li>
@@ -173,10 +199,10 @@ const structuredData = approved
                 <h2 id="men-h" class="r-kicker">
                   Also mentioned in
                 </h2>
-                <ul class="mt-3 space-y-2">
+                <ul class="mt-5 space-y-3">
                   {mentionedBy.map((r) => (
                     <li>
-                      <a class="r-link text-[1.02rem]" href={getPermalink(slugPath(r.id))}>
+                      <a class="r-term" href={getPermalink(slugPath(r.id))}>
                         {r.data.title}
                       </a>
                     </li>
@@ -192,7 +218,7 @@ const structuredData = approved
                 <h2 id="src-h" class="r-kicker">
                   Sources
                 </h2>
-                <ul class="mt-3 space-y-4">
+                <ul class="mt-5 space-y-5">
                   {d.sources.map((s) => (
                     <li class="text-[0.95rem] leading-6 text-[var(--cb-ink-2)]">
                       <span class:list={['enc-chip', s.verified ? 'enc-chip--ok' : 'enc-chip--draft']}>
@@ -209,7 +235,7 @@ const structuredData = approved
 
           <section aria-labelledby="rev-h">
             <h2 id="rev-h" class="r-kicker">Revision history</h2>
-            <table class="enc-table mt-3">
+            <table class="enc-table mt-5">
               <caption class="sr-only">Revision history for {d.title}</caption>
               <tbody>
                 {
@@ -224,12 +250,12 @@ const structuredData = approved
                 }
               </tbody>
             </table>
-            <p class="meta mt-3">Last revised {lastRevision?.date}</p>
+            <p class="mt-3 text-[0.8rem] text-[var(--cb-ink-3)]">Last revised {lastRevision?.date}</p>
           </section>
 
           <section aria-labelledby="url-h">
             <h2 id="url-h" class="r-kicker">Stable address</h2>
-            <p class="mt-3 text-[0.9rem] leading-6 text-[var(--cb-ink-2)] [overflow-wrap:anywhere]">{url}</p>
+            <p class="mt-5 text-[0.9rem] leading-6 text-[var(--cb-ink-2)] [overflow-wrap:anywhere]">{url}</p>
           </section>
         </aside>
       </div>

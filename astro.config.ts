@@ -76,6 +76,16 @@ export default defineConfig({
       subsets: ['latin'],
       fallbacks: ['sans-serif'],
     },
+    // Editorial serif for the research surface only (loaded only there, see Layout.astro).
+    {
+      provider: fontProviders.fontsource(),
+      name: 'Newsreader',
+      cssVariable: '--font-editorial',
+      weights: ['300 600'],
+      styles: ['normal', 'italic'],
+      subsets: ['latin'],
+      fallbacks: ['Georgia', 'serif'],
+    },
     {
       provider: fontProviders.fontsource(),
       name: 'JetBrains Mono',

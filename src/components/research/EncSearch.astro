@@ -14,13 +14,7 @@ export interface Props {
   autofocus?: boolean;
 }
 
-const {
-  items,
-  mode = 'panel',
-  id = 'enc-q',
-  categories = [],
-  placeholder = 'Search a term, e.g. THC or fascia',
-} = Astro.props;
+const { items, mode = 'panel', id = 'enc-q', categories = [], placeholder = 'Search a term, e.g. THC' } = Astro.props;
 ---
 
 <div class="enc-search" data-enc-search data-mode={mode} id="search">
@@ -47,7 +41,7 @@ const {
 
   {
     categories.length > 0 && (
-      <div class="mt-4 flex flex-wrap gap-2" role="group" aria-label="Filter by category">
+      <div class="r-tabs mt-4" role="group" aria-label="Filter by category">
         {categories.map((c) => (
           <button class="enc-cat" type="button" hidden data-enc-category={c} aria-pressed="false">
             {c}

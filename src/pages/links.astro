@@ -3,8 +3,6 @@ import Layout from '~/layouts/PageLayout.astro';
 import { SOCIALS, CALENDLY_PROFILE, CONTACT, OFFERS } from '~/data/site';
 import { STREAMS } from '~/config/streams';
 import { getPermalink } from '~/utils/permalinks';
-import Image from '~/components/common/Image.astro';
-import portrait from '~/assets/images/chris-navy.jpg';
 
 const metadata = {
   title: 'Links',
@@ -52,16 +50,10 @@ const links: LinkItem[] = [
         <div
           class="h-24 w-24 overflow-hidden rounded-full shadow-[0_0_0_1px_var(--cb-line-strong),0_0_0_6px_var(--cb-ground),0_0_0_7px_var(--cb-line)]"
         >
-          <Image
-            src={portrait}
-            alt="Chris Broomhead"
-            widths={[96, 192]}
-            sizes="96px"
-            layout="none"
-            loading="eager"
-            format="webp"
-            style="object-position:50% 18%;width:100%;height:100%;object-fit:cover"
-          />
+          <span
+            class="grid h-full w-full place-items-center bg-[var(--cb-ground-2)] text-3xl font-semibold tracking-tight text-[var(--cb-ink)]"
+            aria-hidden="true">CB</span
+          >
         </div>
         <h1 class="display mt-6 text-4xl">Chris Broomhead</h1>
         <p class="meta mt-3">Protocol design consultations · {CONTACT.location}</p>

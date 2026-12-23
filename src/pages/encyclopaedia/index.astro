@@ -4,6 +4,7 @@ import EncSearch from '~/components/research/EncSearch.astro';
 import PreviewBanner from '~/components/research/PreviewBanner.astro';
 import { getPermalink } from '~/utils/permalinks';
 import { CATEGORIES, EVIDENCE_STATUS, slugPath } from '~/config/encyclopaedia';
+import { smartQuotes } from '~/utils/typography';
 import { getEntries, groupByLetter, groupByCategory, toSearchItem, categoryId } from '~/utils/encyclopaedia';
 
 const entries = await getEntries();
@@ -29,29 +30,39 @@ const getCategoryNames = CATEGORIES.filter((c) => categories.some((g) => g.categ
     <PreviewBanner drafts={drafts} />
   </div>
 
-  <section class="pb-10 pt-12 md:pt-16" aria-labelledby="enc-title">
-    <div class="wrap">
-      <nav aria-label="Breadcrumb" class="r-kicker">
+  <header class="r-banner" aria-labelledby="enc-title">
+    <img
+      src={getPermalink('/art/home-wide.svg')}
+      width="1600"
+      height="440"
+      alt=""
+      fetchpriority="high"
+      decoding="async"
+    />
+    <div class="wrap pb-14 pt-10 md:pb-24 md:pt-14">
+      <nav aria-label="Breadcrumb" class="r-kicker r-kicker--rule">
         <a class="no-underline hover:underline" href={getPermalink('/')}>Home</a><span aria-hidden="true">
-          /
+          &nbsp;/&nbsp;
         </span>Encyclopaedia
       </nav>
-      <h1 id="enc-title" class="r-h1 mt-5 text-[clamp(2.4rem,6vw,5rem)]">Encyclopaedia</h1>
-      <p class="r-lede mt-5">
+      <h1 id="enc-title" class="r-display mt-8 text-[clamp(3.4rem,9.5vw,9rem)]">
+        Ency<em>clopaedia</em>
+      </h1>
+      <p class="mt-7 max-w-md text-[1.15rem] leading-8 text-[rgb(245_241_232_/_0.86)]">
         {entries.length} entries. Search by term, abbreviation or synonym, or browse A–Z. Every entry says how settled it
         is.
       </p>
+    </div>
+  </header>
 
-      <div class="mt-9 max-w-3xl">
+  <section class="pb-24 pt-12 md:pt-16" aria-label="Search and A–Z index">
+    <div class="wrap">
+      <div class="max-w-3xl">
         <EncSearch items={items} mode="filter" id="enc-q" categories={getCategoryNames} />
       </div>
-    </div>
-  </section>
 
-  <section class="pb-20" aria-label="A–Z index">
-    <div class="wrap">
-      <nav aria-label="Jump to letter">
-        <ul class="enc-letters">
+      <nav aria-label="Jump to letter" class="mt-12">
+        <ul class="r-letters">
           {
             letters.map((g) => (
               <li>
@@ -64,7 +75,7 @@ const getCategoryNames = CATEGORIES.filter((c) => categories.some((g) => g.categ
         </ul>
       </nav>
 
-      <div class="mt-10">
+      <div class="mt-8">
         {
           letters.map((g) => (
             <div class="enc-group" id={`letter-${g.letter}`} data-enc-group>
@@ -74,17 +85,22 @@ const getCategoryNames = CATEGORIES.filter((c) => categories.some((g) => g.categ
               <ul>
                 {g.entries.map((e) => (
                   <li class="enc-entry" data-enc-item data-slug={e.id} data-category={e.data.category}>
-                    <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                    <div class="flex flex-wrap items-baseline gap-x-4 gap-y-1">
                       <a class="enc-entry__title" href={getPermalink(slugPath(e.id))}>
                         {e.data.title}
                       </a>
                       {e.data.abbreviation && <span class="enc-chip enc-chip--abbr">{e.data.abbreviation}</span>}
                       {e.data.approval !== 'approved' && <span class="enc-chip enc-chip--draft">Draft</span>}
                     </div>
-                    <p class="mt-1.5 max-w-2xl text-[0.98rem] leading-6 text-[var(--cb-ink-2)]">{e.data.summary}</p>
-                    <p class="meta mt-2 flex flex-wrap gap-x-4">
+                    <p class="mt-2.5 max-w-2xl text-[1.02rem] leading-7 text-[var(--cb-ink-2)]">
+                      {smartQuotes(e.data.summary)}
+                    </p>
+                    <p class="r-meta mt-3">
+                      <span class="r-meta__status">
+                        <span class="r-dot" data-status={e.data.evidenceStatus} aria-hidden="true" />
+                        {EVIDENCE_STATUS[e.data.evidenceStatus].label}
+                      </span>
                       <span>{e.data.category}</span>
-                      <span>{EVIDENCE_STATUS[e.data.evidenceStatus].label}</span>
                       {e.data.aliases.length > 0 && <span>Also: {e.data.aliases.slice(0, 3).join(', ')}</span>}
                     </p>
                   </li>
@@ -93,36 +109,41 @@ const getCategoryNames = CATEGORIES.filter((c) => categories.some((g) => g.categ
             </div>
           ))
         }
-        <p class="enc-group text-[1.05rem] text-[var(--cb-ink-2)]" data-enc-empty hidden style="display:block">
+        <p class="enc-group r-serif text-[1.5rem] text-[var(--cb-ink-2)]" data-enc-empty hidden style="display:block">
           No entry matches that search yet. Try a shorter word, a synonym or an abbreviation.
         </p>
       </div>
+    </div>
+  </section>
 
-      <div class="mt-16 border-t border-[var(--cb-line-strong)] pt-10">
-        <h2 class="r-kicker">Browse by category</h2>
-        <div class="mt-6 grid gap-8 md:grid-cols-2 xl:grid-cols-3">
-          {
-            categories.map((g) => (
-              <section id={categoryId(g.category)} aria-labelledby={`${categoryId(g.category)}-h`}>
-                <h3
-                  id={`${categoryId(g.category)}-h`}
-                  class="text-[1.2rem] font-semibold tracking-tight text-[var(--cb-ink)]"
-                >
-                  {g.category}
-                </h3>
-                <ul class="mt-3 space-y-2">
-                  {g.entries.map((e) => (
-                    <li>
-                      <a class="r-link" href={getPermalink(slugPath(e.id))}>
-                        {e.data.title}
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            ))
-          }
-        </div>
+  <section class="r-section bg-[var(--cb-ground-2)]" aria-labelledby="cats-title">
+    <div class="wrap">
+      <h2 id="cats-title" class="r-kicker r-kicker--rule">Browse by category</h2>
+      <div class="mt-14 grid gap-x-16 gap-y-14 md:grid-cols-2 xl:grid-cols-3">
+        {
+          categories.map((g) => (
+            <section id={categoryId(g.category)} aria-labelledby={`${categoryId(g.category)}-h`}>
+              <h3
+                id={`${categoryId(g.category)}-h`}
+                class="r-serif border-b border-[var(--cb-line-strong)] pb-4 text-[1.9rem] leading-tight tracking-tight text-[var(--cb-ink)]"
+              >
+                {g.category}
+              </h3>
+              <ul class="mt-5 space-y-2.5">
+                {g.entries.map((e) => (
+                  <li>
+                    <a
+                      class="r-serif text-[1.3rem] text-[var(--cb-ink-2)] no-underline hover:text-[var(--cb-amber)] hover:underline"
+                      href={getPermalink(slugPath(e.id))}
+                    >
+                      {e.data.title}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ))
+        }
       </div>
     </div>
   </section>

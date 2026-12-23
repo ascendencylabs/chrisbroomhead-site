@@ -1,4 +1,5 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
+import { smartQuotes } from '~/utils/typography';
 import { CATEGORIES, EVIDENCE_STATUS, PUBLISHED_ONLY, slugPath, type Category } from '~/config/encyclopaedia';
 
 export type EncEntry = CollectionEntry<'encyclopaedia'>;
@@ -43,7 +44,7 @@ export const toSearchItem = (e: EncEntry): SearchItem => ({
   abbreviation: e.data.abbreviation ?? '',
   aliases: e.data.aliases,
   category: e.data.category,
-  summary: e.data.summary,
+  summary: smartQuotes(e.data.summary),
   status: e.data.evidenceStatus,
   statusLabel: EVIDENCE_STATUS[e.data.evidenceStatus].label,
   approval: e.data.approval,
