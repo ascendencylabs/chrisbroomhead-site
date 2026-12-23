@@ -1,35 +1,25 @@
-/*
- * Research surface: modern British editorial. Ivory ground, charcoal ink, one
- * restrained cobalt. A serif voice (Newsreader, roman + italic) carries display
- * and reading text; the sans (Bricolage) is for interface only. Applies only
- * under <html data-surface="research">; every other page keeps the existing dark
- * system untouched. Rules are unlayered on purpose so they beat layered cb.css.
- *
- * Contrast (checked): ink 15.0, ink-2 9.5, ink-3 5.6, cobalt 8.0 on ivory;
- * ivory on ink 15.2, cobalt-light on ink 6.9.
- */
-
+/* Founder direction: dark, moody, restrained neutral palette. */
 html[data-surface='research'] {
-  color-scheme: light;
+  color-scheme: dark;
 
-  --cb-ground: #f5f1e8;
-  --cb-ground-2: #ede7da;
-  --cb-ground-3: #e2dacb;
-  --cb-line: rgb(27 29 32 / 0.13);
-  --cb-line-strong: rgb(27 29 32 / 0.3);
+  --cb-ground: #101113;
+  --cb-ground-2: #17191c;
+  --cb-ground-3: #23262a;
+  --cb-line: rgb(225 228 233 / 0.13);
+  --cb-line-strong: rgb(225 228 233 / 0.3);
 
-  --cb-ink: #1b1d20;
-  --cb-ink-2: #3a3e44;
-  --cb-ink-3: #5b6068;
+  --cb-ink: #e7e8eb;
+  --cb-ink-2: #b9bdc4;
+  --cb-ink-3: #9298a1;
 
-  --cb-amber: #1d3fa8;
-  --cb-amber-hi: #2a52d0;
-  --cb-assay: #1a6652;
-  --cb-alert: #a23c28;
+  --cb-amber: #aab6c6;
+  --cb-amber-hi: #d3dae3;
+  --cb-assay: #9db4a9;
+  --cb-alert: #d6a29b;
 
-  --r-night: #0c1019;
-  --r-night-line: rgb(245 241 232 / 0.18);
-  --r-cobalt-light: #8ea6ff;
+  --r-night: #090b0e;
+  --r-night-line: rgb(225 228 233 / 0.18);
+  --r-cobalt-light: #aab6c6;
   --r-serif: var(--font-editorial), 'Newsreader', Georgia, 'Times New Roman', serif;
 
   --aw-color-primary: var(--cb-amber);
@@ -61,10 +51,10 @@ html[data-surface='research'] .cb-header {
   box-shadow: 0 1px 0 var(--cb-line-strong);
 }
 html[data-surface='research'] .cb-header[data-scrolled='true'] {
-  background: rgb(245 241 232 / 0.92);
+  background: rgb(16 17 19 / 0.96);
 }
 html[data-surface='research'] .cb-menu {
-  background: rgb(245 241 232 / 0.99);
+  background: rgb(16 17 19 / 0.99);
 }
 html[data-surface='research'] .burger {
   border-radius: 0;
@@ -231,7 +221,7 @@ html[data-surface='research'] .burger {
   font-size: 0.7rem;
   letter-spacing: 0.08em;
   line-height: 1.5;
-  color: rgb(245 241 232 / 0.78);
+  color: rgb(225 228 233 / 0.78);
 }
 
 /* Home hero: ivory text column, dark plate bleeding off the right edge. */
@@ -289,7 +279,7 @@ html[data-surface='research'] .burger {
 }
 .r-banner .r-kicker,
 .r-banner a {
-  color: rgb(245 241 232 / 0.82);
+  color: rgb(225 228 233 / 0.82);
 }
 .r-banner .r-kicker--rule::before {
   background: var(--r-cobalt-light);
@@ -342,7 +332,7 @@ html[data-surface='research'] .burger {
   background: #f08a73;
 }
 .r-night .r-dot[data-status='colloquial'] {
-  border-color: rgb(245 241 232 / 0.6);
+  border-color: rgb(225 228 233 / 0.6);
 }
 
 /* ---------- Search ---------- */
@@ -354,7 +344,7 @@ html[data-surface='research'] .burger {
   display: flex;
   align-items: stretch;
   border: 1px solid var(--cb-ink);
-  background: #fffdf8;
+  background: #181a1e;
 }
 .enc-field:focus-within {
   outline: 3px solid var(--cb-amber);
@@ -396,7 +386,7 @@ html[data-surface='research'] .burger {
 .enc-results {
   margin-top: 0.4rem;
   border: 1px solid var(--cb-ink);
-  background: #fffdf8;
+  background: #181a1e;
   list-style: none;
   padding: 0;
 }
@@ -594,10 +584,10 @@ button.enc-cat[hidden] {
 
 .r-night {
   background: var(--r-night);
-  color: rgb(245 241 232 / 0.78);
+  color: rgb(225 228 233 / 0.78);
 }
 .r-night .r-kicker {
-  color: rgb(245 241 232 / 0.7);
+  color: rgb(225 228 233 / 0.7);
 }
 .r-night .r-kicker--rule::before {
   background: var(--r-cobalt-light);
@@ -793,7 +783,7 @@ button.enc-cat[hidden] {
 .enc-hyp {
   border: 1.5px dashed var(--cb-alert);
   padding: 1.5rem 1.6rem;
-  background: #fffdf8;
+  background: #181a1e;
 }
 .enc-hyp dt {
   margin-top: 1rem;
@@ -846,17 +836,17 @@ button.enc-cat[hidden] {
 .r-footer {
   margin-top: auto;
   background: var(--r-night);
-  color: rgb(245 241 232 / 0.78);
+  color: rgb(225 228 233 / 0.78);
 }
 .r-footer .r-brand {
   color: var(--cb-ground);
   font-size: 2.1rem;
 }
 .r-footer .r-kicker {
-  color: rgb(245 241 232 / 0.62);
+  color: rgb(225 228 233 / 0.62);
 }
 .r-footer a {
-  color: rgb(245 241 232 / 0.86);
+  color: rgb(225 228 233 / 0.86);
 }
 .r-footer a:hover {
   color: #fff;
