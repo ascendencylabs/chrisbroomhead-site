@@ -1,0 +1,19 @@
+---
+// Shown on every research page while any entry is still a draft.
+export interface Props {
+  drafts: number;
+}
+const { drafts } = Astro.props;
+---
+
+{
+  drafts > 0 && (
+    <div class="r-preview">
+      <div class="wrap py-2.5">
+        <strong class="font-semibold text-[var(--cb-ink)]">Preview.</strong> {drafts}{' '}
+        {drafts === 1 ? 'entry is' : 'entries are'} a draft awaiting review. Nothing here is final, and nothing here is
+        advice.
+      </div>
+    </div>
+  )
+}

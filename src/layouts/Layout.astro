@@ -1,6 +1,7 @@
 ---
 import '~/assets/styles/tailwind.css';
 import '~/assets/styles/cb.css';
+import '~/assets/styles/research.css';
 
 import { Font } from 'astro:assets';
 
@@ -18,9 +19,12 @@ import type { MetaData as MetaDataType } from '~/types';
 
 export interface Props {
   metadata?: MetaDataType;
+  /** 'research' = ivory / charcoal / cobalt research surface; 'commercial' = the existing dark site. */
+  surface?: 'commercial' | 'research';
 }
 
-const { metadata = {} } = Astro.props;
+const { metadata = {}, surface = 'commercial' } = Astro.props;
+const themeColor = surface === 'research' ? '#f5f1e8' : '#0b0c0b';
 const { language, textDirection } = I18N;
 
 // Astro's <ClientRouter /> is intentionally not used: page transitions are the
@@ -29,7 +33,7 @@ const { language, textDirection } = I18N;
 ---
 
 <!doctype html>
-<html lang={language} dir={textDirection}>
+<html lang={language} dir={textDirection} data-surface={surface}>
   <head>
     <CommonMeta />
     <Favicons />
@@ -40,7 +44,7 @@ const { language, textDirection } = I18N;
     <Metadata {...metadata} />
     <SiteVerification />
     <Analytics />
-    <meta name="theme-color" content="#0b0c0b" />
+    <meta name="theme-color" content={themeColor} />
 
     <script is:inline>
       // Motion is opt-out by OS setting. `html.motion` arms the scroll reveals;

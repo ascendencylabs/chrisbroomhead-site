@@ -1,6 +1,7 @@
 import { getPermalink } from './utils/permalinks';
 import { CONTACT, SOCIALS } from './data/site';
 import { STREAMS } from './config/streams';
+import { ENCYCLOPAEDIA_PATH } from './config/encyclopaedia';
 
 export interface NavLink {
   text: string;
@@ -15,12 +16,14 @@ export const headerLinks: NavLink[] = [
   ...launched
     .filter((s) => s.inHeader && s.id !== 'written-protocol')
     .map((s) => ({ text: s.label, href: getPermalink(s.path) })),
+  { text: 'Encyclopaedia', href: getPermalink(ENCYCLOPAEDIA_PATH) },
   { text: 'About', href: getPermalink('/about') },
 ];
 
 export const menuLinks: NavLink[] = [
   { text: 'Home', href: getPermalink('/') },
   ...launched.map((s) => ({ text: s.label, href: getPermalink(s.path) })),
+  { text: 'Encyclopaedia', href: getPermalink(ENCYCLOPAEDIA_PATH) },
   { text: 'About', href: getPermalink('/about') },
   { text: 'Book a consultation', href: getPermalink('/book') },
   { text: 'Contact', href: getPermalink('/contact') },
@@ -31,6 +34,7 @@ export const footerColumns: { title: string; links: NavLink[] }[] = [
     title: 'Work with me',
     links: [
       { text: 'Consultations and prices', href: getPermalink('/work-with-me') },
+      { text: 'Consultation overview', href: getPermalink('/work-with-me/protocol-design') },
       { text: 'Book a consultation', href: getPermalink('/book') },
       { text: 'Free suitability call', href: getPermalink('/book#suitability') },
       ...launched
@@ -47,6 +51,7 @@ export const footerColumns: { title: string; links: NavLink[] }[] = [
   {
     title: 'Chris',
     links: [
+      { text: 'Encyclopaedia', href: getPermalink(ENCYCLOPAEDIA_PATH) },
       { text: 'About', href: getPermalink('/about') },
       { text: 'Contact', href: getPermalink('/contact') },
       { text: 'Links', href: getPermalink('/links') },

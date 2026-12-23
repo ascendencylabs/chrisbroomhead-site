@@ -1,0 +1,238 @@
+---
+import { render } from 'astro:content';
+import Layout from '~/layouts/PageLayout.astro';
+import StructuredData from '~/components/common/StructuredData.astro';
+import PreviewBanner from '~/components/research/PreviewBanner.astro';
+import { SITE } from 'astrowind:config';
+import { getPermalink } from '~/utils/permalinks';
+import { APPROVAL, ENCYCLOPAEDIA_PATH, EVIDENCE_STATUS, slugPath } from '~/config/encyclopaedia';
+import { backlinks, getEntries } from '~/utils/encyclopaedia';
+import type { EncEntry } from '~/utils/encyclopaedia';
+
+export async function getStaticPaths() {
+  const entries = await getEntries();
+  return entries.map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+}
+
+interface Props {
+  entry: EncEntry;
+}
+
+const { entry } = Astro.props;
+const all = await getEntries();
+const { Content } = await render(entry);
+const d = entry.data;
+const status = EVIDENCE_STATUS[d.evidenceStatus];
+const approved = d.approval === 'approved';
+const drafts = all.filter((e) => e.data.approval !== 'approved').length;
+
+const byId = new Map(all.map((e) => [e.id, e]));
+const related = d.related.map((id) => byId.get(id)).filter((e): e is EncEntry => Boolean(e));
+const mentionedBy = backlinks(entry.id, all).filter((e) => !d.related.includes(e.id));
+const lastRevision = d.revisions[d.revisions.length - 1];
+
+const url = `${SITE.site}${slugPath(entry.id)}`;
+
+const metadata = {
+  title: d.title,
+  description: d.summary,
+  // Drafts are never indexed. Only explicitly approved entries can be.
+  robots: { index: approved, follow: true },
+};
+
+const structuredData = approved
+  ? {
+      '@context': 'https://schema.org',
+      '@type': 'DefinedTerm',
+      name: d.title,
+      description: d.summary,
+      url,
+      inDefinedTermSet: {
+        '@type': 'DefinedTermSet',
+        name: 'Chris Broomhead — Research encyclopaedia',
+        url: `${SITE.site}${ENCYCLOPAEDIA_PATH}`,
+      },
+    }
+  : null;
+---
+
+<Layout metadata={metadata} surface="research">
+  <Fragment slot="head">{structuredData && <StructuredData schema={structuredData} />}</Fragment>
+
+  <div class="pt-[4.5rem]">
+    <PreviewBanner drafts={drafts} />
+  </div>
+
+  <article class="pb-24 pt-12 md:pt-16" aria-labelledby="entry-title">
+    <div class="wrap">
+      <nav aria-label="Breadcrumb" class="r-kicker">
+        <a class="no-underline hover:underline" href={getPermalink('/')}>Home</a>
+        <span aria-hidden="true"> / </span>
+        <a class="no-underline hover:underline" href={getPermalink(ENCYCLOPAEDIA_PATH)}>Encyclopaedia</a>
+        <span aria-hidden="true"> / </span>
+        {d.category}
+      </nav>
+
+      <header class="mt-6 max-w-4xl">
+        <h1 id="entry-title" class="r-h1 text-[clamp(2.3rem,6vw,5rem)]">{d.title}</h1>
+        <p class="mt-5 flex flex-wrap items-center gap-2">
+          {d.abbreviation && <span class="enc-chip enc-chip--abbr">{d.abbreviation}</span>}
+          <span class:list={['enc-chip', d.evidenceStatus === 'established' && 'enc-chip--ok']}>{status.label}</span>
+          <span class:list={['enc-chip', !approved && 'enc-chip--draft']}>{APPROVAL[d.approval].label}</span>
+          <span class="enc-chip">{d.category}</span>
+        </p>
+        {
+          d.aliases.length > 0 && (
+            <p class="mt-4 text-[0.98rem] text-[var(--cb-ink-3)]">
+              <span class="font-medium text-[var(--cb-ink-2)]">Also known as:</span> {d.aliases.join(' · ')}
+            </p>
+          )
+        }
+      </header>
+
+      <div class="mt-10 grid gap-12 lg:grid-cols-[minmax(0,42rem)_minmax(0,1fr)] lg:gap-20">
+        <div>
+          <section aria-labelledby="def-h">
+            <h2 id="def-h" class="r-kicker">Definition</h2>
+            <p class="mt-3 text-[1.35rem] font-medium leading-9 tracking-tight text-[var(--cb-ink)]">{d.summary}</p>
+          </section>
+
+          <div class="enc-box mt-8" role="note" aria-labelledby="evidence-h">
+            <h2 id="evidence-h" class="r-kicker">Evidence status: {status.label}</h2>
+            <p class="mt-2 text-[0.98rem] leading-7 text-[var(--cb-ink-2)]">{status.blurb}</p>
+            {
+              !approved && (
+                <p class="mt-3 text-[0.98rem] leading-7 text-[var(--cb-ink-2)]">
+                  <strong class="text-[var(--cb-ink)]">{APPROVAL.draft.label}.</strong> {APPROVAL.draft.blurb}
+                </p>
+              )
+            }
+          </div>
+
+          <div class="enc-prose mt-10">
+            <Content />
+          </div>
+
+          {
+            d.hypotheses.length > 0 && (
+              <section class="mt-14" aria-labelledby="hyp-h">
+                <h2 id="hyp-h" class="r-kicker">
+                  Draft hypotheses
+                </h2>
+                <p class="mt-3 max-w-xl text-[0.98rem] leading-7 text-[var(--cb-ink-2)]">
+                  Ideas, not findings. They are written down so they can be tested or discarded. Nothing in this box is
+                  evidence, and none of it should be acted on.
+                </p>
+                <div class="mt-5 space-y-5">
+                  {d.hypotheses.map((h) => (
+                    <div class="enc-hyp" role="group" aria-label={`Draft hypothesis ${h.id}`}>
+                      <p class="flex flex-wrap items-center gap-2">
+                        <span class="enc-chip enc-chip--draft">Draft hypothesis · {h.id}</span>
+                        <span class="enc-chip">Not evidence</span>
+                      </p>
+                      <p class="mt-3 text-[1.08rem] font-medium leading-7 text-[var(--cb-ink)]">{h.statement}</p>
+                      <dl>
+                        <dt>Why it is asked</dt>
+                        <dd>{h.basis}</dd>
+                        <dt>Would support it</dt>
+                        <dd>{h.wouldSupport}</dd>
+                        <dt>Would weaken it</dt>
+                        <dd>{h.wouldWeaken}</dd>
+                      </dl>
+                    </div>
+                  ))}
+                </div>
+              </section>
+            )
+          }
+        </div>
+
+        <aside class="space-y-10" aria-label="Entry details">
+          {
+            related.length > 0 && (
+              <section aria-labelledby="rel-h">
+                <h2 id="rel-h" class="r-kicker">
+                  Related terms
+                </h2>
+                <ul class="mt-3 space-y-2">
+                  {related.map((r) => (
+                    <li>
+                      <a class="r-link text-[1.02rem]" href={getPermalink(slugPath(r.id))}>
+                        {r.data.title}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )
+          }
+
+          {
+            mentionedBy.length > 0 && (
+              <section aria-labelledby="men-h">
+                <h2 id="men-h" class="r-kicker">
+                  Also mentioned in
+                </h2>
+                <ul class="mt-3 space-y-2">
+                  {mentionedBy.map((r) => (
+                    <li>
+                      <a class="r-link text-[1.02rem]" href={getPermalink(slugPath(r.id))}>
+                        {r.data.title}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )
+          }
+
+          {
+            d.sources.length > 0 && (
+              <section aria-labelledby="src-h">
+                <h2 id="src-h" class="r-kicker">
+                  Sources
+                </h2>
+                <ul class="mt-3 space-y-4">
+                  {d.sources.map((s) => (
+                    <li class="text-[0.95rem] leading-6 text-[var(--cb-ink-2)]">
+                      <span class:list={['enc-chip', s.verified ? 'enc-chip--ok' : 'enc-chip--draft']}>
+                        {s.verified ? 'Checked' : 'Not yet checked'}
+                      </span>
+                      <span class="mt-1 block">{s.label}</span>
+                      {s.note && <span class="mt-1 block text-[var(--cb-ink-3)]">{s.note}</span>}
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )
+          }
+
+          <section aria-labelledby="rev-h">
+            <h2 id="rev-h" class="r-kicker">Revision history</h2>
+            <table class="enc-table mt-3">
+              <caption class="sr-only">Revision history for {d.title}</caption>
+              <tbody>
+                {
+                  [...d.revisions].reverse().map((r) => (
+                    <tr>
+                      <th scope="row">
+                        <time datetime={r.date}>{r.date}</time>
+                      </th>
+                      <td>{r.note}</td>
+                    </tr>
+                  ))
+                }
+              </tbody>
+            </table>
+            <p class="meta mt-3">Last revised {lastRevision?.date}</p>
+          </section>
+
+          <section aria-labelledby="url-h">
+            <h2 id="url-h" class="r-kicker">Stable address</h2>
+            <p class="mt-3 text-[0.9rem] leading-6 text-[var(--cb-ink-2)] [overflow-wrap:anywhere]">{url}</p>
+          </section>
+        </aside>
+      </div>
+    </div>
+  </article>
+</Layout>

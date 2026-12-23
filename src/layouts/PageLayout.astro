@@ -2,15 +2,19 @@
 import Layout from '~/layouts/Layout.astro';
 import SiteHeader from '~/components/site/SiteHeader.astro';
 import SiteFooter from '~/components/site/SiteFooter.astro';
+import ResearchHeader from '~/components/research/ResearchHeader.astro';
+import ResearchFooter from '~/components/research/ResearchFooter.astro';
 import { isHiddenPath } from '~/config/streams';
 
 import type { MetaData } from '~/types';
 
 export interface Props {
   metadata?: MetaData;
+  surface?: 'commercial' | 'research';
 }
 
-const { metadata = {} } = Astro.props;
+const { metadata = {}, surface = 'commercial' } = Astro.props;
+const research = surface === 'research';
 
 // Pages of hidden streams (src/config/streams.ts → launched: false) and internal
 // pages are noindex automatically, whatever the page itself sets.
@@ -18,11 +22,11 @@ const hidden = isHiddenPath(Astro.url.pathname);
 const meta: MetaData = hidden ? { ...metadata, robots: { index: false, follow: false } } : metadata;
 ---
 
-<Layout metadata={meta}>
+<Layout metadata={meta} surface={surface}>
   <slot name="head" slot="head" />
-  <SiteHeader />
+  {research ? <ResearchHeader /> : <SiteHeader />}
   <main id="main" tabindex="-1" class="flex-1">
     <slot />
   </main>
-  <SiteFooter />
+  {research ? <ResearchFooter /> : <SiteFooter />}
 </Layout>

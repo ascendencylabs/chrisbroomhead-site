@@ -320,8 +320,10 @@ export async function bootMotion(): Promise<void> {
   initMagnetic();
   initMarquee();
 
-  // Smooth, weighted scroll. Native scroll is kept for touch devices.
+  // Smooth, weighted scroll. Native scroll is kept for touch devices, and on the
+  // research surface, which is a reading surface and keeps the browser's own scrolling.
   try {
+    if (document.documentElement.dataset.surface === 'research') throw new Error('native scroll');
     const { default: Lenis } = await import('lenis');
     const instance = new Lenis({ lerp: 0.11, smoothWheel: true, anchors: { offset: -80 } });
     lenis = instance;

@@ -68,6 +68,52 @@ const postCollection = defineCollection({
   }),
 });
 
+const encyclopaediaCollection = defineCollection({
+  // Only reviewed, explicitly approved entries may be published (src/config/encyclopaedia.ts).
+  // The private history archive is never an input here: entries are written by hand.
+  loader: glob({ pattern: '*.md', base: 'src/data/encyclopaedia' }),
+  schema: z.object({
+    title: z.string(),
+    abbreviation: z.string().optional(),
+    aliases: z.array(z.string()).default([]),
+    category: z.enum([
+      'Cannabinoid physiology',
+      'Tissue and structure',
+      'Movement and the nervous system',
+      'Pain and protective responses',
+      'Colloquial and consumer terms',
+    ]),
+    /** One neutral sentence. It is the definition shown in search results and at the top of the entry. */
+    summary: z.string(),
+    evidenceStatus: z.enum(['established', 'partly-established', 'contested', 'limited-human-evidence', 'colloquial']),
+    approval: z.enum(['draft', 'approved']).default('draft'),
+    related: z.array(z.string()).default([]),
+    hypotheses: z
+      .array(
+        z.object({
+          id: z.string(),
+          statement: z.string(),
+          basis: z.string(),
+          wouldSupport: z.string(),
+          wouldWeaken: z.string(),
+        })
+      )
+      .default([]),
+    sources: z
+      .array(
+        z.object({
+          label: z.string(),
+          note: z.string().optional(),
+          /** True only when the citation has been checked against the publisher or PubMed record. */
+          verified: z.boolean().default(false),
+        })
+      )
+      .default([]),
+    revisions: z.array(z.object({ date: z.string(), note: z.string() })).min(1),
+  }),
+});
+
 export const collections = {
   post: postCollection,
+  encyclopaedia: encyclopaediaCollection,
 };

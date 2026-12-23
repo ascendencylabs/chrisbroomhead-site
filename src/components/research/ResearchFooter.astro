@@ -1,0 +1,100 @@
+---
+import { Icon } from 'astro-icon/components';
+import { legalLinks, socialLinks } from '~/navigation';
+import { CONTACT } from '~/data/site';
+import { getPermalink } from '~/utils/permalinks';
+import { ENCYCLOPAEDIA_PATH } from '~/config/encyclopaedia';
+
+const year = new Date().getFullYear();
+
+const columns = [
+  {
+    title: 'Encyclopaedia',
+    links: [
+      { text: 'A–Z index', href: getPermalink(ENCYCLOPAEDIA_PATH) },
+      { text: 'Search', href: `${getPermalink(ENCYCLOPAEDIA_PATH)}#search` },
+    ],
+  },
+  {
+    title: 'Chris',
+    links: [
+      { text: 'About', href: getPermalink('/about') },
+      { text: 'Contact', href: getPermalink('/contact') },
+      { text: 'Links', href: getPermalink('/links') },
+    ],
+  },
+  {
+    title: 'Work with me',
+    links: [
+      { text: 'Consultations and prices', href: getPermalink('/work-with-me') },
+      { text: 'Consultation overview', href: getPermalink('/work-with-me/protocol-design') },
+      { text: 'Book a consultation', href: getPermalink('/book') },
+    ],
+  },
+];
+---
+
+<footer class="mt-auto border-t border-[var(--cb-line-strong)] pt-14">
+  <div class="wrap">
+    <div class="grid gap-12 lg:grid-cols-[1.3fr_2fr]">
+      <div>
+        <p class="r-kicker">Research notes</p>
+        <p class="mt-4 max-w-sm text-[1.05rem] leading-7 text-[var(--cb-ink-2)]">
+          Definitions first. Evidence status on every entry. Hypotheses kept apart and labelled as hypotheses.
+        </p>
+      </div>
+      <div class="grid gap-10 sm:grid-cols-3">
+        {
+          columns.map((col) => (
+            <div>
+              <p class="r-kicker">{col.title}</p>
+              <ul class="mt-4 space-y-3">
+                {col.links.map((l) => (
+                  <li>
+                    <a
+                      class="text-[0.95rem] text-[var(--cb-ink-2)] no-underline hover:text-[var(--cb-ink)] hover:underline"
+                      href={l.href}
+                    >
+                      {l.text}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+
+    <div class="mt-14 grid gap-6 border-t border-[var(--cb-line)] py-8 text-sm md:grid-cols-[1fr_auto] md:items-center">
+      <p class="max-w-3xl text-[0.82rem] leading-6 text-[var(--cb-ink-3)]">
+        Educational and evidence-informed. Not medical advice. Nothing here diagnoses, treats or prevents any condition.{
+          ' '
+        }
+        {`© ${year} ${CONTACT.name}, trading as ${CONTACT.tradingAs}, ${CONTACT.location}.`}
+      </p>
+      <div class="flex items-center gap-6">
+        {
+          legalLinks.map((l) => (
+            <a class="meta no-underline hover:text-[var(--cb-ink)]" href={l.href}>
+              {l.text}
+            </a>
+          ))
+        }
+        {
+          socialLinks.map((s) => (
+            <a
+              href={s.href}
+              target="_blank"
+              rel="me noopener"
+              aria-label={`${s.label} ${s.handle}`}
+              class="text-[var(--cb-ink-3)] transition hover:text-[var(--cb-ink)]"
+            >
+              <Icon name={s.icon} class="h-5 w-5" aria-hidden="true" />
+            </a>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+</footer>

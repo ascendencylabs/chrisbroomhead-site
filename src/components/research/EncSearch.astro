@@ -1,0 +1,68 @@
+---
+import type { SearchItem } from '~/utils/encyclopaedia';
+import { safeJson } from '~/utils/encyclopaedia';
+import { ENCYCLOPAEDIA_PATH } from '~/config/encyclopaedia';
+import { getPermalink } from '~/utils/permalinks';
+
+export interface Props {
+  items: SearchItem[];
+  /** panel = ranked results under the box; filter = narrows the A–Z list on the page. */
+  mode?: 'panel' | 'filter';
+  id?: string;
+  categories?: string[];
+  placeholder?: string;
+  autofocus?: boolean;
+}
+
+const {
+  items,
+  mode = 'panel',
+  id = 'enc-q',
+  categories = [],
+  placeholder = 'Search a term, e.g. THC or fascia',
+} = Astro.props;
+---
+
+<div class="enc-search" data-enc-search data-mode={mode} id="search">
+  <form role="search" action={getPermalink(ENCYCLOPAEDIA_PATH)} method="get" aria-label="Search the encyclopaedia">
+    <label for={id} class="sr-only">Search the encyclopaedia</label>
+    <div class="enc-field">
+      <input
+        id={id}
+        class="enc-input"
+        type="search"
+        name="q"
+        placeholder={placeholder}
+        autocomplete="off"
+        autocapitalize="off"
+        spellcheck="false"
+        enterkeyhint="search"
+        data-enc-input
+      />
+      <button class="enc-go" type="submit">Search</button>
+    </div>
+  </form>
+
+  {mode === 'panel' && <ul class="enc-results" data-enc-results hidden aria-label="Matching entries" />}
+
+  {
+    categories.length > 0 && (
+      <div class="mt-4 flex flex-wrap gap-2" role="group" aria-label="Filter by category">
+        {categories.map((c) => (
+          <button class="enc-cat" type="button" hidden data-enc-category={c} aria-pressed="false">
+            {c}
+          </button>
+        ))}
+      </div>
+    )
+  }
+
+  <p class="sr-only" role="status" aria-live="polite" data-enc-status></p>
+
+  <script type="application/json" id="enc-index" set:html={safeJson(items)} is:inline />
+</div>
+
+<script>
+  import { bootEncSearch } from '~/scripts/enc-search';
+  bootEncSearch();
+</script>

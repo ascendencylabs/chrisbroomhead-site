@@ -1,0 +1,102 @@
+---
+import { getHomePermalink, getPermalink } from '~/utils/permalinks';
+import { CONTACT } from '~/data/site';
+import { cleanPath } from '~/config/streams';
+import { ENCYCLOPAEDIA_PATH } from '~/config/encyclopaedia';
+
+const path = cleanPath(Astro.url.pathname);
+const current = (href: string): 'page' | undefined => {
+  const h = cleanPath(href);
+  return h === path || (h !== '/' && path.startsWith(`${h}/`)) ? 'page' : undefined;
+};
+
+const links = [
+  { text: 'Encyclopaedia', href: getPermalink(ENCYCLOPAEDIA_PATH) },
+  { text: 'About', href: getPermalink('/about') },
+  { text: 'Consultations', href: getPermalink('/work-with-me') },
+];
+
+const menu = [
+  { text: 'Home', href: getHomePermalink() },
+  ...links,
+  { text: 'Contact', href: getPermalink('/contact') },
+];
+---
+
+<header class="cb-header" data-header data-scrolled="false">
+  <div class="wrap flex h-[4.5rem] items-center justify-between gap-6">
+    <a href={getHomePermalink()} class="group flex items-center gap-3 text-[var(--cb-ink)] no-underline">
+      <span
+        class="grid h-9 w-9 place-items-center rounded-full font-semibold tracking-tight shadow-[inset_0_0_0_1px_var(--cb-line-strong)] transition group-hover:shadow-[inset_0_0_0_1px_var(--cb-amber)]"
+        aria-hidden="true">CB</span
+      >
+      <span class="leading-none">
+        <span class="block text-[0.95rem] font-semibold tracking-tight">Chris Broomhead</span>
+        <span class="meta mt-1 block text-[0.66rem] uppercase tracking-[0.14em]" aria-hidden="true">Research notes</span
+        >
+      </span>
+    </a>
+
+    <nav aria-label="Main" class="hidden lg:block">
+      <ul class="flex items-center gap-8">
+        {
+          links.map((l) => (
+            <li>
+              <a class="nav-link" href={l.href} aria-current={current(l.href)}>
+                {l.text}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <div class="flex items-center gap-3">
+      <a
+        href={`${getPermalink(ENCYCLOPAEDIA_PATH)}#search`}
+        class="btn-cb hidden !min-h-[2.75rem] !py-1 !pl-5 text-[0.92rem] sm:inline-flex"
+      >
+        Search the encyclopaedia
+        <span class="btn-cb__icon !h-8 !w-8" aria-hidden="true">
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none"
+            ><circle cx="6" cy="6" r="4.2" stroke="currentColor" stroke-width="1.5"></circle><path
+              d="M9.2 9.2L12.5 12.5"
+              stroke="currentColor"
+              stroke-width="1.5"></path></svg
+          >
+        </span>
+      </a>
+      <button
+        class="burger lg:hidden"
+        type="button"
+        data-menu-toggle
+        aria-expanded="false"
+        aria-controls="cb-menu"
+        aria-label="Open menu"
+      >
+        <span></span><span></span>
+      </button>
+    </div>
+  </div>
+  <span class="cb-progress" data-progress aria-hidden="true"></span>
+</header>
+
+<div id="cb-menu" class="cb-menu lg:hidden" data-menu data-open="false" aria-label="Site menu">
+  <nav aria-label="Mobile">
+    <ul>
+      {
+        menu.map((l, i) => (
+          <li>
+            <a class="cb-menu__link" href={l.href} style={`--i:${i}`} aria-current={current(l.href)}>
+              <span class="mono">{String(i).padStart(2, '0')}</span>
+              {l.text}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </nav>
+  <div class="mt-auto pt-10">
+    <p class="meta">{CONTACT.email}</p>
+  </div>
+</div>

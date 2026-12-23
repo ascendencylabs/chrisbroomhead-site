@@ -1,3 +1,4 @@
+import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 
@@ -15,10 +16,33 @@ import type { AstroIntegration } from 'astro';
 
 import astrowind from './vendor/integration';
 import { isHiddenPath } from './src/config/streams';
+import { isEncyclopaediaPath } from './src/config/encyclopaedia';
 
 import { readingTimeRemarkPlugin, responsiveTablesRehypePlugin } from './src/utils/frontmatter';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
+
+// Encyclopaedia entries are only listed in the sitemap once explicitly approved
+// (frontmatter `approval: approved`). Drafts stay out.
+const approvedEntries = new Set(
+  fs
+    .readdirSync(path.resolve(__dirname, 'src/data/encyclopaedia'))
+    .filter((f) => f.endsWith('.md'))
+    .filter((f) =>
+      /^approval:\s*approved\s*$/m.test(fs.readFileSync(path.resolve(__dirname, 'src/data/encyclopaedia', f), 'utf8'))
+    )
+    .map((f) => f.replace(/\.md$/, ''))
+);
+const inSitemap = (pathname: string): boolean => {
+  if (isHiddenPath(pathname)) return false;
+  if (!isEncyclopaediaPath(pathname)) return true;
+  const slug =
+    pathname
+      .replace(/\.html$/, '')
+      .split('/encyclopaedia')[1]
+      ?.replace(/^\//, '') ?? '';
+  return slug ? approvedEntries.has(slug) : approvedEntries.size > 0;
+};
 
 const hasExternalScripts = false;
 const whenExternalScripts = (items: (() => AstroIntegration) | (() => AstroIntegration)[] = []) =>
@@ -65,7 +89,7 @@ export default defineConfig({
 
   integrations: [
     // Hidden income streams (src/config/streams.ts) stay out of the sitemap.
-    sitemap({ filter: (page) => !isHiddenPath(new URL(page).pathname) }),
+    sitemap({ filter: (page) => inSitemap(new URL(page).pathname) }),
     mdx(),
     icon({
       // Local SVG icons (used as <Icon name="file-name" />) live next to the other assets.
