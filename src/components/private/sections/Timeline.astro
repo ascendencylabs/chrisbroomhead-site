@@ -1,0 +1,73 @@
+---
+import PrivHead from '~/components/private/PrivHead.astro';
+import PrivPhoto from '~/components/private/PrivPhoto.astro';
+import PrivText from '~/components/private/PrivText.astro';
+import { bioText, hasKnownYear, shownPhotos, visible, type PrivateContent } from '~/utils/private-content';
+
+export interface Props {
+  content: PrivateContent;
+}
+const { content } = Astro.props;
+
+const CHILDHOOD = 'Childhood';
+const keyOf = (year: number | null) => (year === null || year < 2004 ? CHILDHOOD : String(year));
+
+const items = visible(content.timeline, (t) => t.id);
+const all = shownPhotos(content.photos);
+const childhood = all.filter((p) => p.slot.startsWith('childhood'));
+const dated = all.filter((p) => hasKnownYear(p) && !p.slot.startsWith('childhood') && !p.slot.startsWith('early'));
+
+const keys = new Set<string>([...items.map((i) => keyOf(i.year)), ...dated.map((p) => String(p.year))]);
+if (childhood.length) keys.add(CHILDHOOD);
+const years = [...keys].sort((a, b) => (a === CHILDHOOD ? -1 : b === CHILDHOOD ? 1 : Number(a) - Number(b)));
+
+const blocks = years.map((k) => ({
+  key: k,
+  photos: k === CHILDHOOD ? childhood : dated.filter((p) => String(p.year) === k),
+  items: items.filter((i) => keyOf(i.year) === k),
+}));
+const story = bioText(content.bios, 'long-form');
+---
+
+<PrivHead kicker="Timeline" slug="timeline" />
+
+<section class="wrap" aria-label="Timeline">
+  {
+    blocks.map((b) => (
+      <article class="pv-year" aria-labelledby={`y-${b.key.toLowerCase()}`}>
+        <h2 class:list={['pv-year__n', b.key === CHILDHOOD && 'pv-year__n--word']} id={`y-${b.key.toLowerCase()}`}>
+          {b.key}
+        </h2>
+        <div>
+          {b.photos.length > 0 && (
+            <div class="pv-year__photos">
+              {b.photos.map((p) => (
+                <PrivPhoto photo={p} sizes="(min-width: 48rem) 14rem, 46vw" />
+              ))}
+            </div>
+          )}
+          {b.items.map((i) => (
+            <PrivText id={i.id} label={i.date}>
+              {i.text}
+            </PrivText>
+          ))}
+        </div>
+      </article>
+    ))
+  }
+</section>
+
+{
+  story.length > 0 && (
+    <section class="wrap pv-block" aria-label="Long-form biography draft">
+      <details>
+        <summary class="r-kicker">Long-form biography draft</summary>
+        <div class="pv-cols">
+          {story.map((p) => (
+            <PrivText id={p.review_id}>{p.text}</PrivText>
+          ))}
+        </div>
+      </details>
+    </section>
+  )
+}

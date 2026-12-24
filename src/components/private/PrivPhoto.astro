@@ -1,0 +1,39 @@
+---
+// One founder-review photograph: alt text, lazy loading, intrinsic width and height (no layout shift),
+// the PROPOSED chip on the image, and a caption that states only what the picture shows.
+import ProposedChip from '~/components/private/ProposedChip.astro';
+import { mediaUrl, type Photo } from '~/utils/private-content';
+
+export interface Props {
+  photo: Photo;
+  sizes?: string;
+  eager?: boolean;
+  caption?: boolean;
+  class?: string;
+}
+const {
+  photo,
+  sizes = '(min-width: 64rem) 22vw, 46vw',
+  eager = false,
+  caption = true,
+  class: extra = '',
+} = Astro.props;
+const wide = photo.width / photo.height > 1.3;
+---
+
+<figure class:list={['pv-fig', wide && 'pv-fig--wide', extra]}>
+  <div class="pv-fig__frame">
+    <img
+      src={mediaUrl(photo.file)}
+      alt={photo.alt}
+      width={photo.width}
+      height={photo.height}
+      sizes={sizes}
+      loading={eager ? 'eager' : 'lazy'}
+      decoding="async"
+      fetchpriority={eager ? 'high' : 'auto'}
+    />
+    <ProposedChip id={photo.review_id} overlay />
+  </div>
+  {caption && <figcaption>{photo.caption}</figcaption>}
+</figure>

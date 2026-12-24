@@ -101,7 +101,7 @@ export interface Honour {
 export const RECORD = (entryCount: number): Honour[] => [
   {
     when: 'Gym floor',
-    title: 'Personal trainer, London',
+    title: 'Personal trainer',
     detail: 'Coaching in gyms and running PT sessions: training plans, nutrition, accountability.',
   },
   {

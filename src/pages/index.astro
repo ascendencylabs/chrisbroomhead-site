@@ -7,6 +7,8 @@ import { Image } from 'astro:assets';
 import Layout from '~/layouts/PageLayout.astro';
 import StructuredData from '~/components/common/StructuredData.astro';
 import PreviewBanner from '~/components/research/PreviewBanner.astro';
+import HomeRecord from '~/components/private/HomeRecord.astro';
+import '~/assets/styles/private.css';
 import { SITE } from 'astrowind:config';
 import { CONTACT, SOCIALS } from '~/data/site';
 import { getPermalink } from '~/utils/permalinks';
@@ -111,8 +113,7 @@ const structuredData = {
           }
         </ol>
         <p class="hero__lede">
-          Manchester-born, UK-based. The discipline of the stage, the record of a coach, and the habit of writing the
-          evidence down.
+          The discipline of the stage, the record of a coach, and the habit of writing the evidence down.
         </p>
         <p class="hero__cta">
           <a class="hero__btn" href="#hall">Enter the Hall of Fame <span aria-hidden="true">↓</span></a>
@@ -123,6 +124,8 @@ const structuredData = {
       <p class="hero__cue" aria-hidden="true"><span>Scroll</span><i></i></p>
     </section>
   </div>
+
+  <HomeRecord />
 
   <section class="hall" id="hall" aria-labelledby="hall-t">
     <div class="hall__wrap">

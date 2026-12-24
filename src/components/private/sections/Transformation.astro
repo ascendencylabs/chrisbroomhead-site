@@ -1,0 +1,60 @@
+---
+import PrivHead from '~/components/private/PrivHead.astro';
+import PrivPhoto from '~/components/private/PrivPhoto.astro';
+import PrivText from '~/components/private/PrivText.astro';
+import { isVisible, shownPhotos, visible, type PrivateContent } from '~/utils/private-content';
+
+export interface Props {
+  content: PrivateContent;
+}
+const { content } = Astro.props;
+const all = shownPhotos(content.photos);
+const bySlot = (prefix: string) => all.filter((p) => p.slot.startsWith(prefix)).sort((a, b) => a.year - b.year);
+
+const steps = [
+  { title: 'As a child', photos: bySlot('childhood') },
+  { title: 'The first physique', photos: bySlot('early') },
+  { title: 'The training years', photos: bySlot('progression') },
+  { title: 'On stage', photos: all.filter((p) => p.slot.startsWith('stage')).sort((a, b) => a.year - b.year) },
+].filter((s) => s.photos.length > 0);
+
+const words = visible(
+  content.achievements.filter((a) => a.category === 'transformation'),
+  (a) => a.id
+);
+const line = content.timeline.find((t) => t.id === 'B-001');
+---
+
+<PrivHead kicker="Transformation" slug="transformation" />
+
+<section class="wrap" aria-label="Transformation photographs">
+  {
+    steps.map((s) => (
+      <div class="pv-block">
+        <h2 class="pv-step">{s.title}</h2>
+        <div class="pv-seq" tabindex="0" role="region" aria-label={`${s.title}, photographs`}>
+          {s.photos.map((p) => (
+            <PrivPhoto photo={p} sizes="(min-width: 48rem) 17rem, 62vw" />
+          ))}
+        </div>
+      </div>
+    ))
+  }
+</section>
+
+<section class="wrap pv-block pv-cols" aria-label="In Chris's words">
+  {
+    line && isVisible(line.id) && (
+      <PrivText id={line.id} label="Childhood">
+        {line.text}
+      </PrivText>
+    )
+  }
+  {
+    words.map((a) => (
+      <PrivText id={a.id} label={a.date || 'In his words'}>
+        {a.text}
+      </PrivText>
+    ))
+  }
+</section>

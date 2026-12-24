@@ -1,0 +1,20 @@
+---
+// State chip for founder-review content. Approved items show nothing; rejected items never reach a page.
+import { chipLabel, needsChip } from '~/utils/private-content';
+
+export interface Props {
+  id?: string;
+  class?: string;
+  /** Position over an image instead of inline. */
+  overlay?: boolean;
+}
+const { id, class: extra = '', overlay = false } = Astro.props;
+---
+
+{
+  needsChip(id) && (
+    <span class:list={['pchip', overlay && 'pchip--overlay', extra]} data-review-id={id}>
+      {chipLabel(id)}
+    </span>
+  )
+}

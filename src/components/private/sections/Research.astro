@@ -1,0 +1,35 @@
+---
+import PrivHead from '~/components/private/PrivHead.astro';
+import PrivPhoto from '~/components/private/PrivPhoto.astro';
+import PrivText from '~/components/private/PrivText.astro';
+import { getPermalink } from '~/utils/permalinks';
+import { ENCYCLOPAEDIA_PATH } from '~/config/encyclopaedia';
+import { photoByFeature, visible, type PrivateContent } from '~/utils/private-content';
+
+export interface Props {
+  content: PrivateContent;
+}
+const { content } = Astro.props;
+const photo = photoByFeature(content.photos, 'research');
+const items = visible(content.research, (r) => r.id);
+---
+
+<PrivHead kicker="Research" slug="research" />
+
+<section class="wrap" aria-label="Research subjects">
+  <div class="pv-split">
+    {photo && <PrivPhoto photo={photo} sizes="(min-width: 56rem) 40vw, 100vw" />}
+    <div>
+      {
+        items.map((r) => (
+          <PrivText id={r.id} label={r.kind}>
+            {r.title}
+          </PrivText>
+        ))
+      }
+      <p class="pv-text__body pv-block">
+        <a class="r-link" href={getPermalink(ENCYCLOPAEDIA_PATH)}>The research encyclopaedia, A to Z</a>
+      </p>
+    </div>
+  </div>
+</section>

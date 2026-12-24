@@ -1,0 +1,57 @@
+---
+import PrivHead from '~/components/private/PrivHead.astro';
+import PrivPhoto from '~/components/private/PrivPhoto.astro';
+import ProposedChip from '~/components/private/ProposedChip.astro';
+import { shownPhotos, type PrivateContent } from '~/utils/private-content';
+
+export interface Props {
+  content: PrivateContent;
+}
+const { content } = Astro.props;
+const { archive } = content;
+const strip = shownPhotos(content.photos)
+  .filter((p) => /^stage/.test(p.slot))
+  .slice(0, 5);
+const mins = (s: number | null) => (s ? `${Math.round(s / 60)} min` : '');
+const fmt = (d: string) => d;
+---
+
+<PrivHead kicker="Archive" slug="archive" />
+
+<section class="wrap" aria-label="Competition photographs">
+  <div class="pv-grid">
+    {strip.map((p) => <PrivPhoto photo={p} />)}
+  </div>
+</section>
+
+<section class="wrap" aria-label="Video catalogue">
+  {
+    archive.groups.map((g) => (
+      <div class="pv-block">
+        <h2 class="r-h2 pv-block__h">
+          {g.label} <span class="pv-date">{g.videos.length} videos</span>
+        </h2>
+        <p class="pv-text__meta">
+          <ProposedChip id={`archive-${g.id}`} />
+        </p>
+        <ul class="pv-vids">
+          {g.videos.map((v) => (
+            <li>
+              <span class="pv-date">{fmt(v.uploaded)}</span>
+              <a href={v.url} rel="noopener noreferrer" target="_blank">
+                {v.title}
+              </a>
+              <span class="pv-date">{mins(v.duration_seconds)}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    ))
+  }
+  <p class="pv-text__body pv-block">
+    <a class="r-link" href={archive.channel_url} rel="noopener noreferrer" target="_blank">
+      Open the channel on YouTube
+    </a>
+    <span class="pv-date"> (upload dates, not filming or event dates)</span>
+  </p>
+</section>

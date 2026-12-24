@@ -1,0 +1,18 @@
+---
+// A text block under review: chip first, then the words.
+import ProposedChip from '~/components/private/ProposedChip.astro';
+export interface Props {
+  id?: string;
+  label?: string;
+  class?: string;
+}
+const { id, label, class: extra = '' } = Astro.props;
+---
+
+<div class:list={['pv-text', extra]}>
+  <p class="pv-text__meta">
+    {label && <span class="pv-text__label">{label}</span>}
+    <ProposedChip id={id} />
+  </p>
+  <div class="pv-text__body"><slot /></div>
+</div>

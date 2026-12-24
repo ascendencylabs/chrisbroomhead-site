@@ -7,6 +7,7 @@ import { cleanPath } from '~/config/streams';
 import { ENCYCLOPAEDIA_PATH } from '~/config/encyclopaedia';
 import { getEntries, toSearchItem } from '~/utils/encyclopaedia';
 import EncSearch from '~/components/research/EncSearch.astro';
+import { PRIVATE_SECTIONS, privateEnabled } from '~/utils/private-content';
 
 const items = (await getEntries()).map(toSearchItem);
 
@@ -18,9 +19,13 @@ const current = (href: string): 'page' | undefined => {
   return h === path || (h !== '/' && path.startsWith(`${h}/`)) ? 'page' : undefined;
 };
 
+// Founder-preview routes exist only in the preview build (PRIVATE_CONTENT_DIR set at build time).
+const record = privateEnabled ? PRIVATE_SECTIONS.map((s) => ({ text: s.label, href: getPermalink(`/${s.slug}`) })) : [];
+
 // Order is part of the brief: Consultations sits in the middle, About comes last.
 const links = [
   { text: 'Hall of Fame', href: `${home}#hall` },
+  ...(privateEnabled ? [{ text: 'Timeline', href: getPermalink('/timeline') }] : []),
   { text: 'Research', href: getPermalink(ENCYCLOPAEDIA_PATH) },
   { text: 'Consultations', href: getPermalink('/work-with-me') },
   { text: "Operator's Lab", href: getPermalink('/newsletter') },
@@ -28,6 +33,7 @@ const links = [
 ];
 
 const groups = [
+  ...(record.length ? [{ title: 'The record (preview)', links: record }] : []),
   {
     title: 'Chris',
     links: [
@@ -73,7 +79,7 @@ const groups = [
       data-drawer-toggle
       aria-expanded="false"
       aria-controls="site-drawer"
-      aria-label="Open navigation"
+      aria-label="Menu, open navigation"
     >
       <span class="nav__burger" aria-hidden="true"><i></i><i></i><i></i></span>
       <span class="nav__menu-t">Menu</span>
@@ -104,6 +110,7 @@ const groups = [
         aria-controls="gsearch-panel"
         aria-label="Search the research"
       >
+        <span class="gsearch__t">Search</span>
         <svg width="18" height="18" viewBox="0 0 14 14" fill="none" aria-hidden="true"
           ><circle cx="6" cy="6" r="4.2" stroke="currentColor" stroke-width="1.3"></circle><path
             d="M9.2 9.2L12.5 12.5"

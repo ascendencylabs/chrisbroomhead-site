@@ -1,0 +1,93 @@
+---
+import PrivHead from '~/components/private/PrivHead.astro';
+import PrivPhoto from '~/components/private/PrivPhoto.astro';
+import PrivText from '~/components/private/PrivText.astro';
+import { bioText, photoByFeature, visible, type PrivateContent } from '~/utils/private-content';
+
+export interface Props {
+  content: PrivateContent;
+}
+const { content } = Astro.props;
+const portrait = photoByFeature(content.photos, 'professional') ?? photoByFeature(content.photos, 'professional-alt');
+const summary = visible(content.professional.summary, (s) => s.review_id);
+const work = visible(
+  content.achievements.filter((a) => a.category !== 'bodybuilding' && a.category !== 'transformation'),
+  (a) => a.id
+);
+const principles = visible(content.principles, (p) => p.review_id);
+const short = bioText(content.bios, 'short-50');
+const medium = bioText(content.bios, 'medium-150');
+const todo = content.professional.to_confirm;
+---
+
+<PrivHead kicker="Professional" slug="professional" />
+
+<section class="wrap" aria-label="Professional summary">
+  <div class="pv-split">
+    {portrait && <PrivPhoto photo={portrait} eager sizes="(min-width: 56rem) 40vw, 100vw" />}
+    <div>
+      {
+        summary.map((s) => (
+          <PrivText id={s.review_id} label="Summary">
+            {s.text}
+          </PrivText>
+        ))
+      }
+      {
+        work.map((a) => (
+          <PrivText id={a.id} label={a.date || a.category}>
+            {a.text}
+          </PrivText>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+{
+  principles.length > 0 && (
+    <section class="wrap pv-block" aria-label="In his words">
+      <h2 class="r-h2 pv-block__h">In his words</h2>
+      <div class="pv-cols">
+        {principles.map((p) => (
+          <PrivText id={p.review_id} label={`${p.label}, ${p.date}`}>
+            <span class="pv-quote">{p.quote}</span>
+          </PrivText>
+        ))}
+      </div>
+    </section>
+  )
+}
+
+<section class="wrap pv-block" aria-label="Short biographies">
+  <h2 class="r-h2 pv-block__h">Short biographies</h2>
+  <div class="pv-cols">
+    {
+      short.map((p) => (
+        <PrivText id={p.review_id} label="Short">
+          {p.text}
+        </PrivText>
+      ))
+    }
+    {
+      medium.map((p) => (
+        <PrivText id={p.review_id} label="Medium">
+          {p.text}
+        </PrivText>
+      ))
+    }
+  </div>
+</section>
+
+{
+  todo.length > 0 && (
+    <section class="wrap pv-block" aria-label="To confirm with Chris">
+      <h2 class="r-h2 pv-block__h">To confirm with Chris</h2>
+      <ul class="pv-text__body">
+        {todo.map((t) => (
+          <li>{t}</li>
+        ))}
+      </ul>
+    </section>
+  )
+}

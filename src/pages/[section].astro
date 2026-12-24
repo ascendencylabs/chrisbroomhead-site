@@ -1,0 +1,48 @@
+---
+// Founder-preview routes. These exist only when PRIVATE_CONTENT_DIR is set at build time; the public build
+// returns no paths, so none of these pages, and none of their content, is emitted.
+import Layout from '~/layouts/PageLayout.astro';
+import '~/assets/styles/private.css';
+import { PRIVATE_SECTIONS, loadPrivate, privateEnabled } from '~/utils/private-content';
+import Timeline from '~/components/private/sections/Timeline.astro';
+import Transformation from '~/components/private/sections/Transformation.astro';
+import Stage from '~/components/private/sections/Stage.astro';
+import TrainingTravel from '~/components/private/sections/TrainingTravel.astro';
+import Professional from '~/components/private/sections/Professional.astro';
+import Research from '~/components/private/sections/Research.astro';
+import Technology from '~/components/private/sections/Technology.astro';
+import Archive from '~/components/private/sections/Archive.astro';
+
+export function getStaticPaths() {
+  if (!privateEnabled) return [];
+  return PRIVATE_SECTIONS.map((s) => ({ params: { section: s.slug }, props: { slug: s.slug } }));
+}
+
+const { slug } = Astro.props;
+const section = PRIVATE_SECTIONS.find((s) => s.slug === slug)!;
+const content = loadPrivate();
+
+const views = {
+  timeline: Timeline,
+  transformation: Transformation,
+  stage: Stage,
+  'training-and-travel': TrainingTravel,
+  professional: Professional,
+  research: Research,
+  technology: Technology,
+  archive: Archive,
+} as const;
+const View = views[slug as keyof typeof views];
+
+const metadata = {
+  title: `${section.label} (founder preview)`,
+  description: section.summary,
+  robots: { index: false, follow: false },
+};
+---
+
+<Layout metadata={metadata} surface="research">
+  <div class="pv-main">
+    <View content={content} />
+  </div>
+</Layout>

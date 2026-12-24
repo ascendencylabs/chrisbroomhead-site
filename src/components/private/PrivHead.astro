@@ -1,0 +1,22 @@
+---
+import { sectionCopy } from '~/utils/private-content';
+export interface Props {
+  kicker: string;
+  slug: string;
+}
+const { kicker, slug } = Astro.props;
+// Page headings are private, unapproved copy: they come from PRIVATE_CONTENT_DIR/section-copy.json.
+// Without it the heading falls back to the neutral section name.
+const copy = sectionCopy(slug);
+const title = copy?.title ?? kicker;
+const lede = copy?.lede;
+---
+
+<header class="pv-head wrap">
+  <p class="r-kicker r-kicker--rule">{kicker}</p>
+  <h1 class="r-display pv-head__t">{title}</h1>
+  {lede && <p class="r-lede pv-head__l">{lede}</p>}
+  <p class="pv-head__note">
+    Founder preview. Every photograph and statement on this page is a proposal until Chris approves it.
+  </p>
+</header>

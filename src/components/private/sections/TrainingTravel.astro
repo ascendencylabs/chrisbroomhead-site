@@ -1,0 +1,57 @@
+---
+import PrivHead from '~/components/private/PrivHead.astro';
+import PrivPhoto from '~/components/private/PrivPhoto.astro';
+import PrivText from '~/components/private/PrivText.astro';
+import { shownPhotos, visible, type PrivateContent } from '~/utils/private-content';
+
+export interface Props {
+  content: PrivateContent;
+}
+const { content } = Astro.props;
+const training = shownPhotos(content.photos)
+  .filter((p) => p.slot.startsWith('progression') && p.year >= 2023)
+  .sort((a, b) => b.year - a.year);
+const places = content.travel.filter((t) => t.place !== 'Origin');
+const origin = content.travel.find((t) => t.place === 'Origin');
+---
+
+<PrivHead kicker="Training and travel" slug="training-and-travel" />
+
+<section class="wrap" aria-label="Training photographs">
+  <div class="pv-grid">
+    {training.map((p) => <PrivPhoto photo={p} />)}
+  </div>
+</section>
+
+<section class="wrap pv-block" aria-label="Places">
+  <h2 class="r-h2 pv-block__h">Places, in his words</h2>
+  <div class="pv-cols">
+    {
+      places.map((t) => (
+        <div>
+          <p class="r-kicker">
+            {t.place} <span class="pv-date">{t.years.join(', ')}</span>
+          </p>
+          {visible(t.quotes, (q) => q.review_id).map((q) => (
+            <PrivText id={q.review_id} label={q.date}>
+              <span class="pv-quote">{q.text}</span>
+            </PrivText>
+          ))}
+        </div>
+      ))
+    }
+  </div>
+</section>
+
+{
+  origin && (
+    <section class="wrap pv-block" aria-label="Origin">
+      <p class="r-kicker">Origin</p>
+      {visible(origin.quotes, (q) => q.review_id).map((q) => (
+        <PrivText id={q.review_id} label={`Said ${q.date}`}>
+          {q.text}
+        </PrivText>
+      ))}
+    </section>
+  )
+}

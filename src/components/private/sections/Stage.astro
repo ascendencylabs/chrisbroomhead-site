@@ -1,0 +1,49 @@
+---
+import PrivHead from '~/components/private/PrivHead.astro';
+import PrivPhoto from '~/components/private/PrivPhoto.astro';
+import PrivText from '~/components/private/PrivText.astro';
+import { isVisible, shownPhotos, visible, type PrivateContent } from '~/utils/private-content';
+
+export interface Props {
+  content: PrivateContent;
+}
+const { content } = Astro.props;
+const stage = shownPhotos(content.photos).filter((p) => /^(stage|trophy)/.test(p.slot));
+const lead = stage.find((p) => p.features?.includes('stage-lead')) ?? stage[0];
+const rest = stage.filter((p) => p !== lead).sort((a, b) => b.year - a.year);
+const record = visible(
+  content.achievements.filter((a) => a.category === 'bodybuilding'),
+  (a) => a.id
+);
+const splits = content.timeline.find((t) => t.id === 'B-002');
+---
+
+<PrivHead kicker="Stage" slug="stage" />
+
+{
+  lead && (
+    <section class="wrap" aria-label="Lead photograph">
+      <div class="pv-split pv-split--flip">
+        <PrivPhoto photo={lead} eager sizes="(min-width: 56rem) 50vw, 100vw" />
+        <div>
+          {splits && isVisible(splits.id) && (
+            <PrivText id={splits.id} label={splits.date}>
+              {splits.text}
+            </PrivText>
+          )}
+          {record.map((a) => (
+            <PrivText id={a.id} label={a.date}>
+              {a.text}
+            </PrivText>
+          ))}
+        </div>
+      </div>
+    </section>
+  )
+}
+
+<section class="wrap pv-block" aria-label="Stage photographs">
+  <div class="pv-grid">
+    {rest.map((p) => <PrivPhoto photo={p} />)}
+  </div>
+</section>

@@ -1,0 +1,61 @@
+---
+// Homepage section for the founder-preview build: a contemporary portrait slot, the proposed intro, and a way
+// into the photo-led pages. Renders nothing when PRIVATE_CONTENT_DIR is unset.
+import PrivPhoto from '~/components/private/PrivPhoto.astro';
+import PrivText from '~/components/private/PrivText.astro';
+import { getPermalink } from '~/utils/permalinks';
+import { bioText, loadPrivate, photoByFeature, privateEnabled } from '~/utils/private-content';
+
+const content = privateEnabled ? loadPrivate() : null;
+const hero =
+  content && (photoByFeature(content.photos, 'home-hero') ?? photoByFeature(content.photos, 'home-hero-alt'));
+const intro = content ? bioText(content.bios, 'homepage-intro') : [];
+const tile = (feature: string, href: string, label: string) => {
+  const photo = content ? photoByFeature(content.photos, feature) : undefined;
+  return photo ? { photo, href: getPermalink(href), label } : null;
+};
+const tiles = [
+  tile('tile-transformation', '/transformation', 'Transformation'),
+  tile('tile-stage', '/stage', 'Stage'),
+  tile('tile-timeline', '/timeline', 'Timeline'),
+  tile('tile-training', '/training-and-travel', 'Training and travel'),
+].filter((t): t is NonNullable<typeof t> => t !== null);
+---
+
+{
+  content && hero && (
+    <section class="pv-record" aria-labelledby="record-t">
+      <div class="wrap">
+        <p class="r-kicker r-kicker--rule">Today</p>
+        <h2 id="record-t" class="r-h2 pv-block__h">
+          Chris, <em>today.</em>
+        </h2>
+        <div class="pv-split">
+          <PrivPhoto photo={hero} eager sizes="(min-width: 56rem) 40vw, 100vw" />
+          <div>
+            {intro.map((p) => (
+              <PrivText id={p.review_id} label="Intro">
+                {p.text}
+              </PrivText>
+            ))}
+            <p class="pv-text__body pv-block">
+              <a class="r-link" href={getPermalink('/timeline')}>
+                Read the timeline <span aria-hidden="true">→</span>
+              </a>
+            </p>
+          </div>
+        </div>
+        <nav class="pv-record__tiles" aria-label="The record">
+          {tiles.map((t) => (
+            <a class="pv-tile" href={t.href}>
+              <PrivPhoto photo={t.photo} caption={false} sizes="(min-width: 56rem) 22vw, 46vw" />
+              <span class="pv-tile__label">
+                {t.label} <span aria-hidden="true">→</span>
+              </span>
+            </a>
+          ))}
+        </nav>
+      </div>
+    </section>
+  )
+}

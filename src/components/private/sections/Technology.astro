@@ -1,0 +1,38 @@
+---
+import PrivHead from '~/components/private/PrivHead.astro';
+import PrivPhoto from '~/components/private/PrivPhoto.astro';
+import PrivText from '~/components/private/PrivText.astro';
+import { photoByFeature, visible, type PrivateContent } from '~/utils/private-content';
+
+export interface Props {
+  content: PrivateContent;
+}
+const { content } = Astro.props;
+const photo = photoByFeature(content.photos, 'technology') ?? photoByFeature(content.photos, 'technology-alt');
+const quotes = visible(content.tech, (q) => q.review_id);
+const years = [...new Set(quotes.map((q) => q.date.slice(0, 4)))].sort();
+---
+
+<PrivHead kicker="Technology" slug="technology" />
+
+<section class="wrap" aria-label="Technology">
+  <div class="pv-split">
+    {photo && <PrivPhoto photo={photo} sizes="(min-width: 56rem) 40vw, 100vw" />}
+    <div>
+      {
+        years.map((y) => (
+          <div class="pv-block">
+            <h2 class="r-h2">{y}</h2>
+            {quotes
+              .filter((q) => q.date.startsWith(y))
+              .map((q) => (
+                <PrivText id={q.review_id} label={q.date}>
+                  <span class="pv-quote">{q.quote}</span>
+                </PrivText>
+              ))}
+          </div>
+        ))
+      }
+    </div>
+  </div>
+</section>
