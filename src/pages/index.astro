@@ -14,7 +14,7 @@ import { CONTACT, SOCIALS } from '~/data/site';
 import { getPermalink } from '~/utils/permalinks';
 import { ENCYCLOPAEDIA_PATH, EVIDENCE_STATUS, slugPath } from '~/config/encyclopaedia';
 import { ARENAS, HERO_PORTRAIT, RECORD } from '~/config/hall-of-fame';
-import { getEntries, type EncEntry } from '~/utils/encyclopaedia';
+import { getEntries } from '~/utils/encyclopaedia';
 import { smartQuotes } from '~/utils/typography';
 
 const entries = await getEntries();
@@ -22,21 +22,16 @@ const drafts = entries.filter((e) => e.data.approval !== 'approved').length;
 const pad = (n: number) => String(n).padStart(2, '0');
 const short = (s: string, n = 140) => (s.length > n ? s.slice(0, s.lastIndexOf(' ', n)) + '…' : s);
 
-// Research section: a short, chosen way in. The full A to Z is one click away.
-const FEATURED = ['thc', 'cb1-receptor', 'fascia', 'protective-guarding', 'motor-learning', 'couch-lock'];
-const featured = FEATURED.map((id) => entries.find((e) => e.id === id)).filter((e): e is EncEntry => !!e);
-
-// A hypothesis can be listed by more than one entry; show each once, credited to every entry that carries it.
-const hypotheses = [
-  ...entries
-    .flatMap((e) => e.data.hypotheses.map((h) => ({ h, from: e })))
-    .reduce((map, { h, from }) => {
-      const hit = map.get(h.id);
-      map.set(h.id, { h, from: [...(hit?.from ?? []), from] });
-      return map;
-    }, new Map<string, { h: EncEntry['data']['hypotheses'][number]; from: EncEntry[] }>())
-    .values(),
-].sort((a, b) => a.h.id.localeCompare(b.h.id));
+const researchThemes = [
+  ['Human physiology and biochemistry', 'Cellular signalling, metabolism, endocrinology and human adaptation.'],
+  ['Bodybuilding and athletic performance', 'Hypertrophy, nutrition, biomechanics and training methodology.'],
+  ['Physical reconstruction and recovery', 'Movement, rehabilitation, tissue adaptation and longitudinal observations.'],
+  ['Neuroscience and consciousness', 'Cognition, motor learning, awareness and philosophical inquiry.'],
+  ['Psychology, masculinity and character', 'Identity, emotional regulation, leadership and human development.'],
+  ['Artificial intelligence and engineering', 'Autonomous agents, software architecture and human–AI collaboration.'],
+  ['Enterprise and global systems', 'Entrepreneurship, economics, international relationships and regulation.'],
+  ['Pharmacology and biotechnology', 'Mechanisms, translational research and cannabinoid physiology.'],
+];
 
 const record = RECORD(entries.length);
 
@@ -188,11 +183,10 @@ const structuredData = {
       <div class="research__top">
         <div data-enter>
           <p class="r-kicker r-kicker--rule">Research</p>
-          <h2 id="research-t" class="research__h">The questions behind the training, <em>written down.</em></h2>
+          <h2 id="research-t" class="research__h">A lifetime of learning, <em>an evolving body of knowledge.</em></h2>
         </div>
         <p class="research__lede" data-enter>
-          {entries.length} entries so far on cannabinoid physiology, fascia, protective guarding and motor learning. Each
-          one says how settled it is. Use the search at the top of any page to find a term.
+          A multidisciplinary research archive spanning human performance, biology, consciousness, technology and enterprise. The initial encyclopaedia collection contains {entries.length} entries; the wider research catalogue is being prepared for publication.
         </p>
       </div>
 
@@ -200,16 +194,13 @@ const structuredData = {
 
       <ol class="rlist">
         {
-          featured.map((e, i) => (
+          researchThemes.map(([title, description], i) => (
             <li class="rlist__row" data-enter style={`--i:${i % 3}`}>
-              <a href={getPermalink(slugPath(e.id))}>
+              <a href={getPermalink(ENCYCLOPAEDIA_PATH)}>
                 <span class="rlist__n">{pad(i + 1)}</span>
-                <span class="rlist__t">{e.data.title}</span>
-                <span class="rlist__tag">
-                  <span class="r-dot" data-status={e.data.evidenceStatus} aria-hidden="true" />
-                  {EVIDENCE_STATUS[e.data.evidenceStatus].label}
-                </span>
-                <span class="rlist__d">{smartQuotes(short(e.data.summary))}</span>
+                <span class="rlist__t">{title}</span>
+                <span class="rlist__tag">Research collection</span>
+                <span class="rlist__d">{description}</span>
               </a>
             </li>
           ))
@@ -227,30 +218,16 @@ const structuredData = {
   <section class="hyp" id="hypotheses" aria-labelledby="h-hyp-t">
     <div class="wrap">
       <div class="hyp__head" data-enter>
-        <h2 id="h-hyp-t" class="hyp__t">Ideas that are <em>not yet</em> evidence</h2>
-        <p class="hyp__lede">
-          Each is kept in a marked box inside its entry, with what would support it and what would weaken it. No entry
-          claims that THC directly relaxes fascia, or that it improves motor performance.
-        </p>
+        <h2 id="h-hyp-t" class="hyp__t">Original research <em>&amp; scientific inquiry.</em></h2>
+        <p class="hyp__lede">Evidence is not limited to clinical trials. We distinguish what was observed, how it was measured, what existing literature supports, and what remains uncertain. Lack of clinical validation is not proof of falsehood or truth.</p>
       </div>
       <ol class="hyp__list">
-        {
-          hypotheses.map(({ h, from }, i) => (
-            <li data-enter style={`--i:${i % 2}`}>
-              <span class="hyp__id">{h.id}</span>
-              <p class="hyp__s">{smartQuotes(h.statement)}</p>
-              <p class="hyp__m">
-                in{' '}
-                {from.map((e, j) => (
-                  <>
-                    <a href={getPermalink(slugPath(e.id))}>{e.data.title}</a>
-                    {j < from.length - 1 ? ', ' : ''}
-                  </>
-                ))}
-              </p>
-            </li>
-          ))
-        }
+        {[
+          ['Theory and mechanism', 'Define the research question, biological rationale, competing explanations and testable predictions.'],
+          ['Methodology and observations', 'Document methods, measurements, context, outcomes and adverse events, including limitations and confounders.'],
+          ['Evidence and interpretation', 'Compare observations with relevant clinical, mechanistic, laboratory and other evidence. Separate findings from causal interpretations.'],
+          ['Ethics and uncertainty', 'Explain ethical constraints, gaps in knowledge and limits on generalisation. Historical observations are not instructions to repeat hazardous experiments.'],
+        ].map(([title, description], i) => <li data-enter style={`--i:${i % 2}`}><p class="hyp__s">{title}</p><p class="hyp__m">{description}</p></li>)}
       </ol>
     </div>
   </section>
